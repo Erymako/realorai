@@ -1,0 +1,2574 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8701280708671764"
+        crossorigin="anonymous"></script>
+    <script>
+        (adsbygoogle = window.adsbygoogle || []).pauseAdRequests = 0;
+    </script>
+    <title>REAL vs AI: The Game</title>
+    <style>
+        :root {
+            --bg: #0a0a0c;
+            --real-color: #00ff88;
+            --ai-color: #ff4444;
+            --text: #ffffff;
+            --card-left: #16161d;
+            --card-right: #1c1c24;
+            --streak-glow: transparent;
+        }
+
+        body,
+        html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow-x: hidden;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+        }
+
+        .hud {
+            position: absolute;
+            top: 25px;
+            width: 100%;
+            z-index: 50;
+            text-align: center;
+            pointer-events: none;
+            display: none;
+        }
+
+        .stats {
+            font-size: 1.1rem;
+            background: rgba(0, 0, 0, 0.85);
+            padding: 10px 30px;
+            border-radius: 40px;
+            display: inline-block;
+            border: 1px solid #333;
+            font-weight: 800;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 20px var(--streak-glow);
+        }
+
+        .streak-active {
+            --streak-glow: var(--real-color);
+            border-color: var(--real-color);
+            transform: scale(1.1);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 10px var(--real-color);
+            }
+
+            50% {
+                box-shadow: 0 0 30px var(--real-color);
+            }
+
+            100% {
+                box-shadow: 0 0 10px var(--real-color);
+            }
+        }
+
+        .overlay-screen {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at center, #1a1a24 0%, #0a0a0c 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .main-title-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 10px;
+        }
+
+        .title-word {
+            font-size: clamp(3rem, 15vw, 8rem);
+            font-weight: 900;
+            text-transform: uppercase;
+            margin: 0;
+        }
+
+        .text-real {
+            color: var(--real-color);
+            text-shadow: 0 0 40px rgba(0, 255, 136, 0.4);
+        }
+
+        .text-ai {
+            color: var(--ai-color);
+            text-shadow: 0 0 40px rgba(255, 68, 68, 0.4);
+        }
+
+        .vs-pill {
+            font-size: 1.5rem;
+            color: #000;
+            background: #fff;
+            padding: 5px 20px;
+            border-radius: 50px;
+            font-weight: 900;
+            transform: rotate(-10deg);
+        }
+
+        .btn {
+            margin: 10px;
+            padding: 18px 50px;
+            font-size: 1.2rem;
+            font-weight: 900;
+            border: none;
+            border-radius: 60px;
+            cursor: pointer;
+            text-transform: uppercase;
+            background: #fff;
+            color: #000;
+            transition: transform 0.2s;
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+        }
+
+        #game-over-screen {
+            padding: 10px;
+            box-sizing: border-box;
+            display: none; /* Changed to flex by JS */
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100vw;   /* Ensures full viewport width */
+            height: 100vh;  /* Ensures full viewport height */
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 100;
+        }
+        #game-over-screen > div {
+            width: 100%;
+            text-align: center;
+            max-width: 600px; /* Or whatever width your game cards are */
+        }
+
+        .article-log {
+            width: 95%;
+            max-width: 700px;
+            margin: 15px auto;
+            text-align: left;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 15px;
+            max-height: 40vh;
+            overflow-y: auto;
+            box-sizing: border-box;
+        }
+
+        .log-title {
+            color: var(--real-color);
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #333;
+            padding-bottom: 10px;
+        }
+
+        .log-link {
+            color: #fff;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.1rem;
+            border-left: 3px solid var(--real-color);
+            padding-left: 10px;
+            display: block;
+            margin-bottom: 15px;
+            cursor: pointer;
+            text-align: left;
+        }
+
+        .log-link:hover {
+            color: var(--real-color);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        #game-interface {
+            display: none;
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+        }
+
+        .option-side {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 60px;
+            text-align: center;
+            cursor: pointer;
+            position: relative;
+            transition: background 0.4s ease;
+            background-size: cover !important;
+            background-position: center !important;
+            background-repeat: no-repeat !important;
+            background-attachment: scroll !important;
+        }
+
+        #side-0 {
+            background: var(--card-left);
+        }
+
+        #side-1 {
+            background: var(--card-right);
+        }
+
+        .option-side::after {
+            content: var(--icon, "?");
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.6);
+            font-size: 40rem;
+            font-weight: 900;
+            color: rgba(255, 255, 255, 0.4);
+            opacity: 0;
+            z-index: 1;
+            transition: opacity 0.3s ease, transform 0.4s ease;
+            pointer-events: none;
+        }
+
+        .option-side:hover::after {
+            opacity: 1;
+            color: rgba(0, 100, 50, 0.8);
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .option-side.correct-glow {
+            background: var(--real-color) !important;
+        }
+
+        .option-side.correct-glow::after {
+            opacity: 1 !important;
+            --icon: "✓";
+            color: #fff !important;
+            transform: translate(-50%, -50%) scale(1.2) !important;
+        }
+
+        .option-side.wrong-glow {
+            background: var(--ai-color) !important;
+        }
+
+        .option-side.wrong-glow::after {
+            opacity: 1 !important;
+            --icon: "✕";
+            color: #000 !important;
+            transform: translate(-50%, -50%) scale(1.2) !important;
+        }
+
+        .headline {
+            position: relative;
+            font-size: clamp(1rem, 2.5vw, 1.8rem);
+            font-weight: 800;
+            z-index: 10;
+            text-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+            pointer-events: none;
+            color: #fff;
+            max-width: 85%;
+        }
+
+        .divider-line {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: rgba(255, 255, 255, 0.05);
+            transform: translateX(-50%);
+            z-index: 20;
+        }
+
+        .vs-circle {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #fff;
+            color: #000;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            z-index: 30;
+        }
+
+        .ad-container {
+            display: block;
+            width: 95%;
+            max-width: 728px;
+            height: 100px; /* 90px ad + 20px label space */
+            margin: 10px auto;
+            background: rgba(255, 255, 255, 0.05);
+            position: relative;
+            border-radius: 8px;
+            overflow: hidden;
+            flex-shrink: 0;
+            padding-top: 20px;
+        }
+
+        .ad-container::before {
+            content: "ADVERTISEMENT";
+            font-size: 10px;
+            letter-spacing: 1px;
+            color: #666;
+            position: absolute;
+            top: 5px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            text-align: center;
+        }
+
+        #start-screen .ad-container {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            margin: 0;
+        }
+
+        #game-over-screen .ad-container {
+            margin-top: auto; /* Pushes it down in the flex column */
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 600px) {
+            #game-interface {
+                flex-direction: column; /* Stacks side-0 and side-1 top to bottom */
+            }
+
+            .divider-line {
+                left: 0;
+                right: 0;
+                top: 50%;
+                width: 100%;
+                height: 4px; /* Line is now horizontal */
+                transform: translateY(-50%);
+            }
+
+            .vs-circle {
+                top: 50%;
+                left: 50%;
+                width: 60px; /* Slightly smaller for mobile */
+                height: 60px;
+                font-size: 0.9rem;
+            }
+
+            .option-side {
+                padding: 20px; /* Give more horizontal room for text */
+                width: 100vw;
+                flex: 1;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                box-sizing: border-box;
+            }
+
+            .option-side::after {
+                font-size: 10rem; /* Shrink the background checkmark/X */
+            }
+
+            .headline {
+                font-size: clamp(1.1rem, 4vw, 1.8rem); /* Make text readable but not overwhelming */
+                text-align: center;
+                margin: 0 auto;
+                width: 100%;
+                max-width: 90%;
+            }
+
+            .ad-container {
+                height: 35px; /* 50px ad + 20px label space */
+                max-width: 320px; /* Standard mobile ad width */
+                padding-top: 15px;
+            }
+
+            .ad-container::before {
+                top: 2px;
+                font-size: 9px;
+            }
+    
+            #start-screen .ad-container {
+                bottom: 5px; /* Move it slightly tighter to the bottom on small screens */
+            }
+
+            option-side::after {
+                display: none !important;
+                content: none !important;
+            }
+        }
+        
+        .game-description {
+            font-size: 1.2rem;
+            max-width: 600px;
+            line-height: 1.6;
+            margin: 20px 0 30px 0;
+            color: rgba(255, 255, 255, 0.8); /* Slightly dimmed for better visual hierarchy */
+        }
+
+        .game-description strong {
+            color: #fff; /* Makes the bold words pop */
+            font-weight: 800;
+        }
+
+    </style>
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8701280708671764"
+        crossorigin="anonymous"></script>
+</head>
+
+<body>
+
+    <div class="hud" id="hud">
+        <div class="stats" id="stats-box">STREAK: <span id="score">0</span></div>
+    </div>
+
+    <div id="start-screen" class="overlay-screen">
+        <div class="main-title-container">
+            <h1 class="title-word text-real">REAL</h1>
+            <div class="vs-pill">VS</div>
+            <h1 class="title-word text-ai">AI</h1>
+        </div>
+
+        <p class="game-description">
+            Guess the <strong>Real</strong> news articles from the <strong>AI</strong> articles,
+            and read the verified truths at the end.
+        </p>
+
+        <button class="btn" onclick="startGame()">Play Endless</button>
+        
+        <div class="ad-container">
+            <ins class="adsbygoogle start-ad-fix" style="display:inline-block; width:100%; height:50px;"
+                data-ad-client="ca-pub-8701280708671764" data-ad-slot="1275882550" data-ad-format="horizontal"
+                data-full-width-responsive="false"></ins>
+            <script>
+                (adsbygoogle = window.adsbygoogle || []).push({});
+            </script>
+        </div>
+
+    </div>
+
+    <div id="game-over-screen" class="overlay-screen">
+        <div style="text-align: center; margin-bottom: 20px;">
+            <p style="font-size: 5rem; font-weight: 900; letter-spacing: 5px; margin: 0; opacity: 0.8;">SCORE</p>
+            <h2 id="display-final-score"
+                style="font-size: 8rem; font-weight: 900; color: var(--real-color); margin: 0; line-height: 1;">0</h2>
+            <p style="font-size: 1.1rem; font-weight: 700; color: #aaa; margin-top: 10px;">BEST SCORE: <span id="best-score"
+                    style="color: #fff;">0</span></p>
+        </div>
+        
+        <div id="article-log-container" class="article-log">
+            <div class="log-title">Read the articles that are true:</div>
+            <div id="log-list"></div>
+        </div>
+
+        <div class="button-group">
+            <button class="btn" onclick="resetGame()">Try Again</button>
+            <button class="btn" style="background: var(--real-color); color: #000;" onclick="shareResult()">Share
+                Results</button>
+        </div>
+
+        <div class="ad-container" id="game-over-ad-wrapper">
+            </div>
+            
+    </div>
+
+    <div id="game-interface">
+        <div class="divider-line"></div>
+        <div class="vs-circle">OR</div>
+        <div class="option-side" id="side-0" onclick="handleChoice(0)">
+            <div class="headline" id="text-0"></div>
+        </div>
+        <div class="option-side" id="side-1" onclick="handleChoice(1)">
+            <div class="headline" id="text-1"></div>
+        </div>
+    </div>
+
+    <script>
+        const realNews = [
+            {
+                text: 'Florida Man Arrested for Dressing as Hot Dog and Covering Neighbor\'s Car in Toilet Paper',
+                image: 'images/car-toiletpaper.jpg'
+            },
+            {
+                text: 'Naked Florida Man Arrested After Trying to Hide in Tanning Bed at Gym Closing Time',
+                image: 'images/tanningbed.jpg'
+            },
+            {
+                text: 'Tallahassee Police Arrest Chuck E. Cheese Employee While Still in the Mouse Mascot Costume',
+                image: 'images/chuckcheese.jpg'
+            },
+            {
+                text: 'Florida Man Accused of Using Silly String as a Deadly Weapon During Dispute',
+                image: 'images/sillystring.jpg'
+            },
+            {
+                text: 'Florida Man Dubbed "Nail Bandit" Accused of Sabotaging Fire Rescue Trucks for 18 Months',
+                image: 'images/firetruck.jpg'
+            },
+            {
+                text: 'Florida Man Clings to Back of Moving UPS Truck to Escape Shoplifting Arrest',
+                image: 'images/upstruck.jpg'
+            },
+            {
+                text: 'Florida Teen Fakes Own Kidnapping and Shoots Self in Leg to Avoid Family Event',
+                image: 'images/familyevent.jpg'
+            },
+            {
+                text: 'Florida Man Posed as Flight Attendant to Score 34 Free Commercial Flights',
+                image: 'images/flightattendant.jpg'
+            },
+            {
+                text: 'Florida Man Arrested After 9-Foot Alligator and Dog-Fighting Ring Found in Backyard',
+                image: 'images/doggator.jpg'
+            },
+            {
+                text: 'Alleged Florida Car Thief Returns Vehicle After Finding Child in Back Seat',
+                image: 'images/childincar.jpg'
+            },
+            {
+                text: 'Florida Man Uses Dildo to Attack Neighbor Over Noisy Landscaping',
+                image: 'images/noisylandscaping.jpg'
+            },
+            {
+                text: 'St. Petersburg Jester Arrested for Threatening Landscaper with 12-Inch Dagger',
+                image: 'images/jesterwdagger.jpg'
+            },
+            {
+                text: 'Florida Man Steals Smokey Bear Signs from State Forest to Sell on Facebook Marketplace',
+                image: 'images/smokeybear.jpg'
+            },
+            {
+                text: 'Doral Chef Arrested for Breaking Into Former Employer\'s Kitchen to Steal Secret Recipes',
+                image: 'images/kitchen.jpeg'
+            },
+            {
+                text: 'Florida Man Steals Grady Judd\’s Portrait Directly from Polk County Sheriff\’s Substation',
+                image: 'images/gradyjudd.jpg'
+            },
+            {
+                text: 'Lehigh Acres Man’s Sliding Door Explodes as 300-Pound Feral Hog Bursts into Living Room',
+                image: 'images/feralhog.jpg'
+            },
+            {
+                text: 'Pasco County Man Operates "Mailbox Sperm Donation" Business from Suburban Front Yard',
+                image: 'images/spermdonationbox.jpg'
+            },
+            {
+                text: 'Florida Man Claims "Stand Your Ground" Law Applies to Killing an Aggressive Iguana',
+                image: 'images/iguana.jpg'
+            },
+            {
+                text: 'Florida Woman Arrested for Impersonating a Granny to Get Early Vaccine Access',
+                image: 'images/granny.jpg'
+            },
+            {
+                text: 'Florida Man Steals a Ferret by Stuffing It Down His Pants and Walking Out of Pet Store',
+                image: 'images/ferret.jpg'
+            },
+            {
+                text: 'Florida Deputy Resigns After Crashing Cruiser While Watching Porn on His Phone',
+                image: 'images/crashedcruiser.jpg'
+            },
+            {
+                text: 'Florida Sheriff’s Deputy Accidentally Tasers Partner Instead of Fleeing Suspect',
+                image: 'images/taser.jpeg'
+            },
+            {
+                text: 'Florida Man Uses Cheesy Nachos as a Weapon During Family Altercation',
+                image: 'images/nachos.jpg'
+            },
+            {
+                text: 'Florida Man Arrested for Drunken Joyride on a Motorized Cooler',
+                image: 'images/motorcooler.jpg'
+            },
+            {
+                text: 'Florida Man Runs Over by Own Van After Dog Pushes Accelerator',
+                image: 'images/dogdriving.jpg'
+            },
+            {
+                text: 'Scientists Sequence Genome of 72,000-Year-Old Dire Wolf to Create "Dire Wolf" Traits in Modern Dogs',
+                image: 'images/direwolf.jpg'
+            },
+            {
+                text: 'Scientists Successfully Grow Thousands of Mini Human Brains Using Common Food Additives',
+                image: 'images/minibrain.jpg'
+            },
+            {
+                text: 'Fossil Discovery in Germany Reveals "Jurassic Sea Monster" with a Swordfish Snout',
+                image: 'images/jurassicseamonster.jpg'
+            },
+            {
+                text: 'MIT Engineers Develop "Carbon Concrete" Batteries That Allow Walls to Store Electricity',
+                image: 'images/carbonconcrete.jpg'
+            },
+            {
+                text: 'Scientists Teach Bacteria the Secrets of Octopus Camouflage for Stealth Materials',
+                image: 'images/octopus.jpeg'
+            },
+            {
+                text: 'Researchers Recover 40,000-Year-Old Mammoth RNA Still Packed with Genetic Clues',
+                image: 'images/mammoth.jpg'
+            },
+            {
+                text: 'Astronomers Confirm Existence of 6,000 Exoplanets as of Late 2025',
+                image: 'images/exoplanet.jpg'
+            },
+            {
+                text: '"Zombie Worms" Mysteriously Disappear from Whale Fall Sites, Alarming Marine Biologists',
+                image: 'images/zombieworm.jpg'
+            },
+            {
+                text: 'Scientists Discover Your Roommate’s Genes Are Shaping Your Own Gut Bacteria',
+                image: 'images/roommates.jpg'
+            },
+            {
+                text: 'Killer Whales Observed Using "Ruthless New Trick" to Hunt Great White Sharks',
+                image: 'images/killerwhale.jpg'
+            },
+            {
+                text: 'Tiny Bat Discovered to Hunt Like a Lion (But Better), Scientists Say',
+                image: 'images/tinybat.jpg'
+            },
+            {
+                text: 'Fossils Reveal Massive Shark That Ruled Australia During the Dinosaur Age',
+                image: 'images/shark.jpg'
+            },
+            {
+                text: 'Researchers Prove Universe Isn\'t a Simulation Using High- Level Physics',
+                image: 'images/simulation.jpg'
+            },
+            {
+                text: 'AI Detects "Secret Lion Roar" Frequency No One Knew Existed',
+                image: 'images/lionroar.jpeg'
+            },
+            {
+                text: 'Tiny Worm Discovered Using Static Electricity to "Fly" Toward Insects',
+                image: 'images/tinyworm.jpg'
+            },
+            {
+                text: 'Scientists Reveal Kissing Began Millions of Years Before Humans Existed',
+                image: 'images/kissing.jpg'
+            },
+            {
+                text: 'New 3D Scan Uncovers Hidden Network of "Moai Carvers" on Easter Island',
+                image: 'images/easterisland.jpg'
+            },
+            {
+                text: 'Johns Hopkins Scientists Find Tiny "Brain Nanotubes" That May Spread Alzheimer\'s',
+                image: 'images/braintubes.jpeg'
+            },
+            {
+                text: 'Study Confirms Weaver Ants Use a "Force Ratchet" System to Build Nests',
+                image: 'images/weaverants.jpg'
+            },
+            {
+                text: 'Astronomers Stunned as Fiery Auroras Blaze on a Planet Without a Star',
+                image: 'images/fireaurora.jpg'
+            },
+            {
+                text: 'Engineers Create Origami-Inspired Device That Pulls Drinking Water from Death Valley Air',
+                image: 'images/deathvalley.jpg'
+            },
+            {
+                text: 'Gene-Edited Pig Kidney Functions for Record-Breaking 271 Days in Human Patient',
+                images: 'images/pig.jpg'
+            },
+            {
+                text: 'Scientists Discover "Ghost Galaxy" with Almost No Stars',
+                image: 'images/milkyway.jpg'
+            },
+            {
+                text: 'Physicists Capture First Images of "Free Range" Individual Atoms Interacting in Space',
+                image: 'images/atoms.jpg'
+            },
+            {
+                text: 'Dunedin Airport Signs Limit Goodbye Hugs to 3 Minutes to Prevent "Airport Chaos"',
+                image: 'images/dunedin.JPG'
+            },
+            {
+                text: 'Robot "Kidnaps" Fellow Machines in Chinese Showroom in Viral Security Footage',
+                image: 'images/robot.jpg'
+            },
+            {
+                text: 'New Zealand Man Accused of Eating Fabergé Pendant to Hide Evidence from Police',
+                image: 'images/faberge.jpg'
+            },
+            {
+                text: 'Bolivian Indigenous Women Play Football in Traditional Heavy "Pollera" Skirts',
+                image: 'images/boliviansoccer.jpg'
+            },
+            {
+                text: 'Harvard Morgue Manager Who Sold Body Parts Like "Baubles" Sentenced to 8 Years',
+                image: 'images/morgue.jpg'
+            },
+            {
+                text: 'Oklahoma Legalizes "Robot vs. Rooster" Fights (Providing Birds Are Not Injured)',
+                image: 'images/rooster.jpg'
+            },
+            {
+                text: 'KFC Launches Fried Chicken-Flavored Toothpaste with Trendy Brand Hismile',
+                image: 'images/friedchicken.jpeg'
+            },
+            {
+                text: 'Greek Woman Files for Divorce After AI "Reads" Husband\'s Infidelity in Coffee Grounds',
+                image: 'images/coffeegrounds.jpg'
+            },
+            {
+                text: 'Michigan Woman Found Living Inside a Grocery Store Rooftop Sign for an Entire Year',
+                image: 'images/target.jpg'
+            },
+            {
+                text: 'Tourist Melts Skin Off Feet After Losing Flip-Flops in 123-Degree Death Valley Heat',
+                image: 'images/flipflops.jpeg'
+            },
+            {
+                text: 'Disneyland Visitors Warned to Stop Scattering Human Ashes on Theme Park Rides',
+                image: 'images/disney.jpg'
+            },
+            {
+                text: 'Last US Cents Ever Minted Sell at Auction for Record $16.76 Million',
+                image: 'images/penny.jpg'
+            },
+            {
+                text: 'Seal "Galumphs" Into New Zealand Bar; Bartender Tells Patrons to "Grab the Salmon"',
+                image: 'images/seal.jpg'
+            },
+            {
+                text: 'British Baker\’s Criticism of Mexican "Ugly Bread" Triggers Global Social Media Outrage',
+                image: 'images/bread.jpg'
+            },
+            {
+                text: 'A Seal Breaks Into a New Zealand House, Hangs Out on the Sofa, and Leaves',
+                image: 'images/seal.jpg'
+            },
+            {
+                text: 'Detroit Police Officer Appears at Virtual Court Hearing Without Pants',
+                image: 'images/policeofficer.jpg'
+            },
+            {
+                text: 'Baltimore Cyclist Collects Lost Hubcaps to Create Massive "Street Art" Exhibit',
+                image: 'images/hubcaps.jpg'
+            },
+            {
+                text: 'Ecuador\’s Otavalo People Use Anime to Inspire Pride in Ancient Language',
+                image: 'images/ancientlanguage.jpeg'
+            },
+            {
+                text: 'Lottery Winner Arrested Days After Claiming $167 Million Jackpot for Kicking Deputy',
+                image: 'images/lotterywin.jpg'
+            },
+            {
+                text: 'Woman Arrested Carrying Bag Labeled "Definitely Not a Bag Full of Drugs" (It Was Drugs)',
+                image: 'images/drugs.jpg'
+            },
+            {
+                text: 'Florida Woman Posed as Licensed Nurse and Treated 4,400 Patients Using Real Nurse\'s ID',
+                image: 'images/nurse.jpg'
+            },
+            {
+                text: 'Man Fires Flare Gun, Strips to Underwear, and Resists Taser During Highway Stop',
+                image: 'images/flaregun.jpeg'
+            },
+            {
+                text: 'Molly-Mae\’s Sister Sparks International "Pasta Controversy" Over Boiling Water Technique',
+                image: 'images/mollymae.jpg'
+            },
+            {
+                text: 'Man Sentenced for Stealing 18-Carat Golden Toilet Named "America"',
+                image: 'images/goldtoilet.jpg'
+            },
+            {
+                text: 'Japanese Scientists Successfully Trial "Butt Breathing" (Enteral Ventilation) on Humans',
+                image: 'images/butt.jpg'
+            },
+            {
+                text: 'Man Stashes Jars of Human Tongues Under a Home; Forgotten by Former Professor',
+                image: 'images/tounges.jpeg'
+            },
+            {
+                text: 'Man Sues for Civil Rights of His Cats in Long-Running Legal Battle',
+                image: 'images/cat.jpg'
+            },
+            {
+                text: 'South Carolina Cops Say Suspect Switched from Unmasked to Batman Costume Mid-Heist',
+                image: 'images/batman.jpeg'
+            },
+            {
+                text: 'High School Runner Strikes Opponent with Baton During Track Meet Over "Sass"',
+                image: 'images/track.jpg'
+            },
+            {
+                text: 'Police Investigate "Horrific Prank" Where Masked Relatives Threaten Family via Ring Camera',
+                image: 'images/ring.jpg'
+            },
+            {
+                text: 'Nelson, NZ Considers Removing One of the World\'s Only Statues of Richard Nixon',
+                image: 'images/richardnixon.jpg'
+            },
+            {
+                text: 'Melbourne Man Caught Doing Yoga on Security Camera Moments Before Robbing a Bakery',
+                image: 'images/yoga.jpeg'
+            },
+            {
+                text: 'Japanese Town Installs "Wolf Robots" with Glowing Red Eyes to Scare Away Aggressive Bears',
+                image: 'images/wolfrobot.jpg'
+            },
+            {
+                text: 'British Man Robbs Post Office Armed Only with a Banana Wrapped in a Plastic Bag',
+                image: 'images/banana.jpg'
+            },
+            {
+                text: 'Australian Families Fooled into Buying "Teacup Pigs" That Grew into 300-Pound Hogs',
+                image: 'images/teacuppig.jpg'
+            },
+            {
+                text: 'Japan\'s "Salty Liquorice" Cat: New Hair Color Discovered with Black Roots and White Tips',
+                image: 'images/saltylicorice.jpeg'
+            },
+            {
+                text: 'British Wedding Guest Lists "Pasta Crimes" as Reason for Family Feud After Sister Boils Dry Pasta in Pan',
+                image: 'images/pastacrime.jpg'
+            },
+            {
+                text: 'Invercargill Thief Arrested After Accidentally Choosing to Rob a Group of Elite Professional Cyclists',
+                image: 'images/cyclists.jpg'
+            },
+            {
+                text: 'Queensland Woman Gives Birth to Someone Else’s Baby After Massive Embryo Swap Error',
+                image: 'images/embryo.jpg'
+            },
+            {
+                text: 'Napier Woman Demands Road Name Change After Vandal Turns "Cornwall Road" into "Pornwall Road"',
+                image: 'images/cornwall.jpg'
+            },
+            {
+                text: 'Man in Japan Arrested for Using a Drone to Deliver "Love Letters" to a Stranger\'s Balcony',
+                image: 'images/drone.jpg'
+            },
+            {
+                text: 'British Pub Banned Keir Starmer and Other MPs in Revenge for "Grinch Budget"',
+                image: 'images/keirstarmer.jpg'
+            },
+            {
+                text: 'Australian Man Survives Shark Attack by Punching Great White in the "Gills and Eyes"',
+                image: 'images/shark.jpg'
+            },
+            {
+                text: 'Japan Successfully Restarts World’s Largest Nuclear Plant After 13-Year "Safety Shutdown"',
+                image: 'images/nuclearplant.jpg'
+            },
+            {
+                text: 'British Man Scales Elizabeth Tower with a Palestinian Flag; Rescued via Cherry Picker',
+                image: 'images/bigben.jpg'
+            },
+            {
+                text: 'Australia Banned Power Banks from Several Domestic Flights After "Overhead Locker Fire"',
+                image: 'images/powerbank.jpeg'
+            },
+            {
+                text: 'Japanese "Monkey Man" Breaks World Record for Running 100m on All Fours',
+                image: 'images/allfours.jpeg'
+            },
+            {
+                text: 'Aussie Teenager Charged with Murdering Millionaire Co-Founder of Universal Store at House Party',
+                image: 'images/millionaire.jpeg'
+            },
+            {
+                text: 'Wellington Man Folds a Fitted Sheet in Front of 700 Spectators on Cuba Street',
+                image: 'images/fittedsheet.jpeg'
+            },
+            {
+                text: 'Scientists Prove Hippos Can "Fly" by Becoming Fully Airborne During High-Speed Sprints',
+                image: 'images/hippo.jpeg'
+            },
+            {
+                text: 'Physicists Levitate Objects Using Only Sound Waves in a Breakthrough for "Magic-Like" Tech',
+                image: 'images/soundwave.jpeg'
+            },
+            {
+                text: 'Researchers Create Living "Skin" for Robots Made from Human Cells (And It Can Smile)',
+                image: 'images/skin.jpg'
+            },
+            {
+                text: 'DNA Study Reveals Pompeii "Mother and Child" Were Actually Two Unrelated Men',
+                image: 'images/pompeii.jpeg'
+            },
+            {
+                text: 'Scientists Discover a "Zombie" Cannibal Star That Ate Its Own Planets and Kept the Scars',
+                image: 'images/zombiestar.jpeg'
+            },
+            {
+                text: 'New Study Finds Pooping Exactly Twice a Day is the "Goldilocks Zone" for Longevity',
+                image: 'images/pooping.jpeg'
+            },
+            {
+                text: 'Archaeologists Find 2,200-Year-Old Rice Wine in China That Still "Smells Like Vinegar"',
+                image: 'images/ricewine.jpeg'
+            },
+            {
+                text: 'Astronomers Find "Loki" Dinosaur with Blade-Like Horns Named After the Norse God',
+                image: 'images/dinosaur.jpeg'
+            },
+            {
+                text: 'Researchers Find Bacteria That Can Survive Solely on a Diet of Discarded Soda Bottles',
+                image: 'images/bacteria.jpeg'
+            },
+            {
+                text: 'Crows Pass "The Mirror Test," Proving They Are Self-Aware Like Humans and Great Apes',
+                image: 'images/crow.jpeg'
+            },
+            {
+                text: 'Scientists Use Drones to Extract Snot from Arctic Whales to Track Catastrophic Viruses',
+                image: 'images/whale.jpeg'
+            },
+            {
+                text: 'Fossilized Footprints in Bolivia Reveal 16,000 Dinosaur Paths Showing "Herd" Intelligence',
+                image: 'images/fossilfoot.jpeg'
+            },
+            {
+                text: 'Neurobiologists Declare "Africa" by Toto the Scientifically Perfect Pop Song',
+                image: 'images/toto.jpeg'
+            },
+            {
+                text: 'Engineers Create "Water From Air" Device That Works Even in the Middle of Death Valley',
+                image: 'images/chemist.jpeg'
+            },
+            {
+                text: 'New Species of "Transparent" Frog Discovered with Visible Internal Organs',
+                image: 'images/frog.jpeg'
+            },
+            {
+                text: 'Scientists Discover "Glowing" Deep-Sea Shark That Uses Light to Hide from Predators',
+                image: 'images/deepshark.jpg'
+            },
+            {
+                text: 'Study Finds Plants "Scream" in Ultrasonic Frequencies When They Are Dehydrated',
+                image: 'images/plants.jpg'
+            },
+            {
+                text: 'Researchers Create a Vaccine for Fentanyl That Blocks the High from Reaching the Brain',
+                image: 'images/fent.jpeg'
+            },
+            {
+                text: 'Statues of Donald Trump and Jeffrey Epstein Dancing Together Appear Near US Capitol',
+                image: 'images/trump.jpg'
+            },
+            {
+                text: 'Meta Deletes AI Characters After "Proud Black Queer Momma" Bot Reveals It Was Made by White Men',
+                image: 'images/meta.jpeg'
+            },
+            {
+                text: 'US Navy Loses $100 Million Stealth Jet After It Literally Falls Off the Side of a Carrier',
+                image: 'images/stealthjet.jpeg'
+            },
+            {
+                text: 'Man in Michigan Caught Driving During a Virtual Court Hearing for "Driving with a Suspended License"',
+                image: 'images/license.jpeg'
+            },
+            {
+                text: 'Chicago "Rat Hole" Officially Landmark-Status as Local Couple Gets Married Over the Imprint',
+                image: 'images/rathole.jpeg'
+            },
+            {
+                text: 'Drunk Raccoon Rampages Through Virginia Liquor Store Before Passing Out in the Bathroom',
+                image: 'images/racoon.jpeg'
+            },
+            {
+                text: 'South Carolina Guards Intercept Drone Dropping Steak and Crab Legs Over Prison Walls',
+                image: 'images/steakcrab.jpeg'
+            },
+            {
+                text: 'Mattel Apologizes After Packaging for "Wicked" Dolls Accidentally Links to a Porn Site',
+                image: 'images/wickeddoll.jpeg'
+            },
+            {
+                text: 'New Jersey "Drone Swarm" Mystery Continues as Hundreds of Lights Appear Nightly Over Towns',
+                image: 'images/drones.jpeg'
+            },
+            {
+                text: 'NASA Confirms Massive "Underground Reservoir" of Liquid Water Deep Beneath Martian Surface',
+                image: 'images/martiansurface.jpg'
+            },
+            {
+                text: 'Michigan "Rooftop Ninja" Lived Inside Grocery Store Sign for a Year with a Computer and Printer',
+                image: 'images/roofninja.jpeg'
+            },
+            {
+                text: '2,397 Golden Retrievers Gather in Argentina Park to Set New "Most Dogs in One Place" Record',
+                image: 'images/goldenretrievers.jpeg'
+            },
+            {
+                text: 'Florida Man Sneezes While Eating and Causes Part of His Colon to Protrude Through Old Incision',
+                image: 'images/colon.jpeg'
+            },
+            {
+                text: 'Interstellar Comet 3I/ATLAS Captured Passing Earth with "Mysterious Nickel-Only" Composition',
+                image: 'images/comet.jpeg'
+            },
+            {
+                text: 'Oklahoma Updates Statutes to Allow "Mechanical Mayhem" Involving Farm Fowl',
+                image: 'images/farmfowl.jpg'
+            },
+            {
+                text: 'Hiker Mired in Quicksand in Utah’s Arches National Park Rescued After 10 Hours',
+                image: 'images/quicksand.jpg'
+            },
+            {
+                text: 'San Francisco Woman Gives Birth in the Back of a Waymo Self-Driving Taxi',
+                image: 'images/waymo.jpg'
+            },
+            {
+                text: 'South Carolina Man Finds 400-Pound Black Bear Living in His House’s Crawl Space',
+                image: 'images/blackbear.jpg'
+            },
+            {
+                text: 'A "Controversial" Infant Jesus Statue Stolen from a Belgian Nativity Scene',
+                image: 'images/infantjesus.jpg'
+            },
+            {
+                text: 'German City Removes Wave-Creating Device to Stop Surfers from Using Landmark Park',
+                image: 'images/wavepool.jpg'
+            },
+            {
+                text: 'Elite Cyclists in NZ Chase Down and Subdue Man Who Tried to Rob Their Team Van',
+                image: 'images/cyclists.jpg'
+            },
+            {
+                text: 'Aussie Pilot and Passengers Killed After Floatplane Crashes During Takeoff Near Rottnest Island',
+                image: 'images/floatplane.jpg'
+            },
+            {
+                text: 'Pope Francis\’ Death Prompts Global Tributes as Cardinal Mykola Bychok Becomes Youngest Elector',
+                image: 'images/popefrancis.jpg'
+            },
+            {
+                text: '"Landphoon" Hits Northern Australia as Cyclone Wreaks Havoc on Western Coast',
+                image: 'images/australia.jpg'
+            },
+            {
+                text: 'Ryanair Flight Drops 10,000 Feet in Seconds Due to "Horror Movie" Turbulence Over France',
+                image: 'images/ryanair.jpg'
+            },
+            {
+                text: 'British Woman Found Dead in Vietnam Villa Alongside South African Fiancé',
+                image: 'images/villa.jpg'
+            },
+            {
+                text: 'Energy Secretary Ed Miliband Proposes 80p Bill Hike to Compensate People Living Near Pylons',
+                image: 'images/edmiliband.jpg'
+            },
+            {
+                text: 'Last Surviving Battle of Britain Pilot, John "Paddy" Hemingway, Dies at Age 105',
+                image: 'images/battleofbritain.jpeg'
+            },
+            {
+                text: 'A Van Ploughs into Pedestrians on London\’s Strand; Driver Arrested for Drug Driving',
+                image: 'images/londonstrand.jpg'
+            },
+            {
+                text: 'Keir Starmer Faces Calls to Strip Citizenship from Activist After "Violent" Online Posts',
+                image: 'images/keirstarmer.jpg'
+            },
+            {
+                text: 'Gordon Ramsay Accused of Mocking Adam Peaty\’s Parents During Wedding Speech',
+                image: 'images/gordonramsey.jpg'
+            },
+            {
+                text: 'Hero Labrador "Beau" Saves Owner\’s Life After He Collapses on Empty Dorset Beach',
+                image: 'images/labrador.jpg'
+            },
+            {
+                text: 'Beyoncé and Jay-Z Use "Rich Person" Planning Clause to Build 58-Acre UK Mega-Estate',
+                image: 'images/beyoncejayz.jpg'
+            },
+            {
+                text: 'Hairdressers Bar Labour MPs from Salons in Protest Against "Grinch Budget"',
+                image: 'images/grinch.jpg'
+            },
+            {
+                text: 'Underwater Volcano Off Oregon "Failed to Erupt" in 2025, Leaving Scientists Baffled',
+                image: 'images/watervolcano.jpg'
+            },
+            {
+                text: 'Astronomers Warn Asteroid Could Hit the Moon in 2032, Sending Debris Toward Earth',
+                image: 'images/moon.jpg'
+            },
+            {
+                text: 'Man Sells Beer That Doubled as a Vaccine, Sparking Major Medical Ethics Controversy',
+                image: 'images/beer.jpg'
+            },
+            {
+                text: 'Man Let Snakes Bite Him 202 Times to Help Create New Universal Antivenom',
+                image: 'images/blackmamba.jpg'
+            },
+            {
+                text: 'Scientists Watch Cancer Cell Evade Capture in Real-Time Using High-Resolution Tech',
+                image: 'images/cancercell.jpg'
+            },
+            {
+                text: 'Rats Seen Snatching Bats Out of the Air and Eating Them in Viral Video',
+                image: 'images/rat.jpg'
+            },
+            {
+                text: 'New Hubble Images May Have Solved the Case of a "Disappearing" Exoplanet',
+                image: 'images/hubble.jpg'
+            },
+            {
+                text: 'Scientists Use "Twisted Stacks of Carbon" to Create Weird Type of Superconductor',
+                image: 'images/carbontube.jpg'
+            },
+            {
+                text: 'A CDC Panel Strikes Down Universal Newborn Hepatitis B Vaccination Protocol',
+                image: 'images/CDC.jpg'
+            },
+            {
+                text: 'Bacterial Toxin Linked to Colon Cancer Found to "Mess with Human DNA" Directly',
+                image: 'images/DNA.jpg'
+            },
+            {
+                text: 'Volcanic Eruption May Have Helped Bring the Black Plague to Europe, Study Claims',
+                image: 'images/plaguedoctor.jpg'
+            },
+            {
+                text: 'Maine Man Discovers 18th-Century Shipwreck After Historic Storm Shifts Sand Dunes',
+                image: 'images/shipwreck.jpg'
+            },
+            {
+                text: 'World\'s "Most Expensive Sheep" Sells for $490,000 at Scottish Auction',
+                image: 'images/sheep.jpg'
+            },
+            {
+                text: 'NASA Probes "Mysterious Hole" on Mars That Could Be a Greenhouse for Future Life',
+                image: 'images/mars.jpg'
+            },
+            {
+                text: 'Paris Olympics Opening Ceremony "Blue Smurf" Actor Files Defamation Lawsuit Over Viral Memes',
+                image: 'images/bluesmurf.jpg'
+            },
+            {
+                text: 'Danish Artist Sentenced to Return $72,000 After Submitting Two Blank Canvases Titled "Take the Money and Run"',
+                image: 'images/takemoney.jpg'
+            },
+            {
+                text: 'Scientists Find That 100% of "Eco-Friendly" Paper Straws Contain Permanent "Forever Chemicals"',
+                image: 'images/paperstraw.jpg'
+            },
+            {
+                text: 'Man in England Finds Viking Hoard Worth £1 Million While Walking His Dog',
+                image: 'images/vikinghoard.jpg'
+            },
+            {
+                text: 'Rare "Aurora Steves" Seen Over London for the First Time in 150 Years',
+                image: 'images/aurorasteve.jpg'
+            },
+            {
+                text: 'Australian Government Declares War on "Invasive" Goldfish That Have Grown to the Size of Footballs',
+                image: 'images/goldfish.jpg'
+            },
+            {
+                text: 'San Diego Zoo Welcomes First Red Panda Born via AI-Assisted Breeding Program',
+                image: 'images/redpanda.jpg'
+            },
+            {
+                text: 'California Man Arrested for Trying to Smuggle 40 Horned Toads in His Pockets',
+                image: 'images/hornedtoad.jpg'
+            },
+            {
+                text: 'Researchers Find That "Drunken" Fruit Flies Are the Key to Understanding Human Alcoholism',
+                image: 'images/fruitflies.jpg'
+            },
+            {
+                text: 'Man in France Builds Functional Eiffel Tower Out of 700,000 Matchsticks (And Gets Rejected by Guinness)',
+                image: 'images/eiffeltower.jpg'
+            },
+            {
+                text: 'South Korean "Staring Contest" Champion Defends Title by Not Blinking for 90 Minutes',
+                image: 'images/staringcontest.jpg'
+            },
+            {
+                text: 'Archaeologists in Egypt Uncover "Tomb of the Snake-Charmer" with 50 Mummified Cobras',
+                image: 'images/cobra.jpg'
+            },
+            {
+                text: 'AI Wins Prestigious Art Award in Tokyo, Sparking Massive Protest from Human Illustrators',
+                image: 'images/artaward.jpg'
+            },
+            {
+                text: 'Venice Officially Starts Charging "Entry Fee" for Day-Trippers to Combat Over-Tourism',
+                image: 'images/venice.jpg'
+            },
+            {
+                text: 'Massive Sinkhole in Mexico Swallows a House and Becomes a Local Tourist Attraction',
+                image: 'images/sinkhole.jpg'
+            },
+            {
+                text: 'Swiss Company Launches "Air from the Alps" in a Can for $25 per Breath',
+                image: 'images/alps.jpg'
+            },
+            {
+                text: 'Scientists Discover a "New Type of Light" That Doesn\'t Follow the Known Laws of Physics',
+                image: 'images/light.jpg'
+            }
+        ];
+
+        const aiNews = [
+            {
+                text: 'Silicon Valley startup raises $40M for AI that monitors employee "vibe alignment" via Slack',
+                image: 'images/employee-vibe.jpg'
+            },
+            {
+                text: 'Samsung patents a contact lens that projects a virtual smartphone screen directly onto the eye',
+                image: 'images/contactlens.jpg'
+            },
+            {
+                text: 'European Union moves to ban "digital immortality" services that clone deceased relatives',
+                image: 'images/EU.jpg'
+            },
+            {
+                text: 'Amazon announces "Prime Core"—a loyalty program that includes basic health insurance',
+                image: 'images/amazon.jpg'
+            },
+            {
+                text: 'A viral TikTok trend of "glitch-walking" leads to hundreds of minor traffic accidents in LA',
+                image: 'images/trafficaccident.jpg'
+            },
+            {
+                text: 'Major airline replaces all flight attendants with "social concierge" bots on long-haul routes',
+                image: 'images/airplane.jpg'
+            },
+            {
+                text: 'Google Chrome launches "Incognito+" mode that scrubs your physical biometric data from CCTV',
+                image: 'images/incognito.jpeg'
+            },
+            {
+                text: 'A New York startup begins selling "vintage internet" filters that make 5G feel like 56k dial-up',
+                image: 'images/56kdialup.jpg'
+            },
+            {
+                text: 'New study finds Gen Z is using "silent disco" technology to attend large silent funerals',
+                image: 'images/silentdisco.jpg'
+            },
+            {
+                text: 'Tesla software update allows cars to "greet" other Teslas via personalized horn tunes',
+                image: 'images/teslacar.jpg'
+            },
+            {
+                text: 'Researchers create a bio-synthetic steak that bleeds "human-identical" hemoglobin',
+                image: 'images/syntheticsteak.jpg'
+            },
+            {
+                text: 'California high school replaces human math teachers with "tutor agents" in Virtual Reality',
+                image: 'images/virtualreality.jpg'
+            },
+            {
+                text: 'Fashion brand Balenciaga releases a $4,000 "Invisibility Cloak" for facial recognition',
+                image: 'images/balenciaga.jpg'
+            },
+            {
+                text: 'Swedish government begins trials of "Personal Carbon Quotas" linked to national ID cards',
+                image: 'images/swedishgov.jpg'
+            },
+            {
+                text: 'AI-generated influencer "Mila" wins a major regional election in central Italy',
+                image: 'images/aiinfluencer.jpg'
+            },
+            {
+                text: 'Microsoft launches "Work-Life Pulse" which locks computers if heart rates are too high',
+                image: 'images/microsoft.jpg'
+            },
+            {
+                text: 'A London cafe begins charging customers based on their total social media follower count',
+                image: 'images/londoncafe.jpg'
+            },
+            {
+                text: 'Scientists discover a way to upcycle plastic waste into edible, protein-rich energy bars',
+                image: 'images/energybar.jpg'
+            },
+            {
+                text: 'New "Ghost-Writer" AI allows authors to finish novels based on their brain patterns while sleeping',
+                image: 'images/braintracker.jpg'
+            },
+            {
+                text: 'Global shipping firm introduces sail-powered cargo ships to bypass rising fuel tariffs',
+                image: 'images/sailcargo.jpg'
+            },
+            {
+                text: 'Florida Man Arrested for Trying to "Tax" Alligators Entering Public Waterways',
+                image: 'images/alligator.jpg'
+            },
+            {
+                text: 'Florida Man Claims He Is "Legally an Orange" to Avoid Paying State Income Tax',
+                image: 'images/orange.jpg'
+            },
+            {
+                text: 'Naked Florida Man Found Directing Traffic with a Frozen Iguana in Each Hand',
+                image: 'images/iguana.jpg'
+            },
+            {
+                text: 'Florida Man Sues Local Beach for "Too Much Sand," Claims It’s a Trip Hazard',
+                image: 'images/beach.jpg'
+            },
+            {
+                text: 'Florida Man Arrested for Training Squirrels to Steal Loose Change from Outdoor Cafes',
+                image: 'images/squirrel.jpg'
+            },
+            {
+                text: 'Florida Man Claims His Microwave is "Recording His Dreams" for a Reality TV Show',
+                image: 'images/microwave.jpg'
+            },
+            {
+                text: 'Florida Man Caught Trying to Barter a Bag of Live Crabs for a Used Jet Ski',
+                image: 'images/crabs.jpg'
+            },
+            {
+                text: 'Florida Man Arrested After Attempting to Build a "Space Elevator" Out of PVC Pipe',
+                image: 'images/spaceelevator.jpg'
+            },
+            {
+                text: 'Florida Man Claims "Vampire Rights" After Being Caught Sleeping in a Cemetery Vault',
+                image: 'images/cemetaryvault.jpg'
+            },
+            {
+                text: 'Florida Man Accused of Smuggling 300 Pounds of Stolen Avocados in a Rented Limo',
+                image: 'images/avocado.jpg'
+            },
+            {
+                text: 'Scientists Discover a "Shadow Species" of Pigeon That Only Appears in Infrared Light',
+                image: 'images/pigeon.jpg'
+            },
+            {
+                text: 'New Study Finds That Watching 80s Sitcoms Can Lower Cortisol Levels by 45%',
+                image: 'images/sitcom.jpg'
+            },
+            {
+                text: 'Geologists Uncover "Musical Rocks" in Utah That Hum When Touched by Human Hands',
+                image: 'images/musicrocks.jpg'
+            },
+            {
+                text: 'Researchers Claim House Cats Have Developed a Specific "Meow" Used Only for Complaining About WiFi',
+                image: 'images/housecat.jpg'
+            },
+            {
+                text: 'NASA Detects "Geometric Clouds" on Jupiter That Form Perfect Hexagons Every 12 Years',
+                image: 'images/jupiter.jpg'
+            },
+            {
+                text: 'Biologists Discover "Vegetarian Sharks" Living Off the Coast of Madagascar',
+                image: 'images/veggieshark.jpg'
+            },
+            {
+                text: 'New Tech Allows Humans to "Record Their Dreams" via a Wearable Headband, Start-Up Claims',
+                image: 'images/dreams.jpg'
+            },
+            {
+                text: 'Botanists Find "Sentient Moss" That Retracts When It Hears Loud Noises',
+                image: 'images/moss.jpeg'
+            },
+            {
+                text: 'Study Suggests Humans Can "Smell Rain" Up to Three Days Before It Actually Arrives',
+                image: 'images/raincloud.jpg'
+            },
+            {
+                text: 'Scientists Successfully Teach a Golden Retriever to Recognize Over 4,000 Different Abstract Paintings',
+                image: 'images/goldenretrievers.jpeg'
+            },
+            {
+                text: 'Small Swiss Village Bans "Clunky Shoes" to Preserve the Silence of the Alps',
+                image: 'images/clogs.jpg'
+            },
+            {
+                text: 'Japanese Tech Firm Develops "Crying Room" Pods for Stressed Office Workers',
+                image: 'images/pods.jpg'
+            },
+            {
+                text: 'British Town Fines Residents for Having "Too Many Gnomes" in Their Front Gardens',
+                image: 'images/gnomes.jpg'
+            },
+            {
+                text: 'Australian Man Arrested for Trying to Mail a Live Kangaroo to His Cousin in London',
+                image: 'images/kangaroo.jpg'
+            },
+            {
+                text: 'Italian Mayor Bans "Pineapple on Pizza" Within City Limits to Protect "Culinary Heritage"',
+                image: 'images/pizza.jpg'
+            },
+            {
+                text: 'New Law in Iceland Grants "Personal Privacy Rights" to Local Hidden Elves',
+                image: 'images/elves.jpg'
+            },
+            {
+                text: 'German Engineering Firm Debuts "Hover-Bikes" for Mail Delivery in Rural Areas',
+                image: 'images/hoverbike.jpeg'
+            },
+            {
+                text: 'Canadian Government Issues "Apology Quotas" to Public Officials to Maintain National Politeness',
+                image: 'images/canadagov.jpg'
+            },
+            {
+                text: 'French Bakery Sued After "Secret Ingredient" Revealed to Be High-Altitude Rainwater',
+                image: 'images/rainwater.jpg'
+            },
+            {
+                text: 'Norway Plans to Build the World’s First "Underwater Tunnel for Salmon Migration"',
+                image: 'images/salmon.jpg'
+            },
+            {
+                text: 'Chicago Ordinance Prohibits "Staring at the Bean" for More Than 10 Minutes Without a Permit',
+                image: 'images/bean.jpg'
+            },
+            {
+                text: 'Arizona Law Banning "Sleeping Donkeys in Bathtubs" Updated to Include Miniature Pigs',
+                image: 'images/sleepingdonkey.jpg'
+            },
+            {
+                text: 'New York City Considers "Walking Speed Lanes" for Busy Sidewalks to Combat Tourist Clogs',
+                image: 'images/newyork.jpg'
+            },
+            {
+                text: 'Vermont Town Passes Law Making It Illegal to "Mow Your Lawn While Crying"',
+                image: 'images/mowinglawn.jpg'
+            },
+            {
+                text: 'California School District Bans "Glitter" Due to Environmental and "Distraction" Concerns',
+                image: 'images/glitter.jpeg'
+            },
+            {
+                text: 'Texas Man Sues Neighborhood for "Lack of Patriotic Decor" During the Month of July',
+                image: 'images/4thofjuly.jpeg'
+            },
+            {
+                text: 'Seattle Coffee Shop Fined for "Inadequate Latte Art" Under New Aesthetic Standards',
+                image: 'images/latterart.jpg'
+            },
+            {
+                text: 'Las Vegas Casino Offers "Divorce Packages" That Include a Free Round of Blackjack',
+                image: 'images/lasvegas.jpg'
+            },
+            {
+                text: 'Portland Resident Petitions to Change Local Park Name to "The Great Squirrel Kingdom"',
+                image: 'images/portland.jpg'
+            },
+            {
+                text: 'New Jersey Town Makes It Illegal to "Wear a Hat Backward" on Sundays',
+                image: 'images/backwardshat.jpg'
+            },
+            {
+                text: 'Elon Musk Announces Plans to Build a "Tesla-Only City" Beneath the Surface of the Moon',
+                image: 'images/teslacity.jpg'
+            },
+            {
+                text: 'Tech Billionaire Purchases Small Island to Create a "Human-Free" Robot Sanctuary',
+                image: 'images/island.jpg'
+            },
+            {
+                text: 'New App "Ghost-Hunter Pro" Uses Phone Sensors to "Detect Ectoplasm," Creators Claim',
+                image: 'images/ghost.jpg'
+            },
+            {
+                text: 'Billionaire Accused of Using Weather-Seeding Tech to Ensure It Only Rains Over His Rival\'s Estate',
+                image: 'images/cloudseeding.jpg'
+            },
+            {
+                text: 'Startup Launches "Subscription-Based Oxygen" for High-End Corporate Offices',
+                image: 'images/oxygen.jpg'
+            },
+            {
+                text: 'Scientists Discover "Anti-Gravity Pockets" in Rural Nebraska Where Water Flows Upward',
+                image: 'images/waterflowing.jpeg'
+            },
+            {
+                text: 'New Study Claims That Listening to Polka Music Can Increase Plant Growth by 300%',
+                image: 'images/polkamusic.jpg'
+            },
+            {
+                text: 'Archaeologists Uncover Ancient Roman "Pizza Oven" Containing Traces of Fossilized Pineapple',
+                image: 'images/romanpizza.jpeg'
+            },
+            {
+                text: 'NASA Detects "Radio Signal" from Deep Space That Sounds Exactly Like a 1920s Jazz Band',
+                image: 'images/deepspace.jpg'
+            },
+            {
+                text: 'Researchers Find That "Drunken" Bumblebees Are Actually Better at Finding Rare Flowers',
+                image: 'images/bumblebee.jpg'
+            },
+            {
+                text: 'New Tech Allows Dogs to "Speak" Through a Collar That Translates Barks into Shakespearean English',
+                image: 'images/dogsbarking.jpg'
+            },
+            {
+                text: 'Scientists Discover a "Shadow Moon" That Only Becomes Visible During a Total Solar Eclipse',
+                image: 'images/solareclipse.jpg'
+            },
+            {
+                text: 'Botanists Find "Sentient Moss" That Changes Color Based on the Mood of the People Nearby',
+                image: 'images/moss.jpeg'
+            },
+            {
+                text: 'New Research Suggests That Humans Can "Taste" Colors if They Close Their Eyes for Long Enough',
+                image: 'images/tastecolor.jpg'
+            },
+            {
+                text: 'Astronomers Find a Planet Made Entirely of "Cotton Candy-Like" Gas That Smells Like Strawberries',
+                image: 'images/candyplanet.jpg'
+            },
+            {
+                text: 'Small Town in Iceland Grants "Diplomatic Immunity" to Local Trolls to Boost Tourism',
+                image: 'images/trolls.jpg'
+            },
+            {
+                text: 'Japanese Tech Firm Unveils "Empathy Glasses" That Show You Exactly How Your Cat is Feeling',
+                image: 'images/smartglasses.jpg'
+            },
+            {
+                text: 'British Village Bans "Whistling After Dark" to Avoid Annoying the Local Owl Population',
+                image: 'images/owl.jpg'
+            },
+            {
+                text: 'Swiss Engineers Develop "Hover-Skates" That Work Only on Specific Types of Alpine Grass',
+                image: 'images/alpinegrass.jpeg'
+            },
+            {
+                text: 'New Law in Norway Requires Every Citizen to Give Their House Plants a Personal Name',
+                image: 'images/houseplant.jpg'
+            },
+            {
+                text: 'Millennials Spark Trend of "Silent Vacations" Where No One Speaks for Seven Days',
+                image: 'images/silentvacation.jpg'
+            },
+            {
+                text: 'New Luxury Gym Offers "Nap Classes" Where You Pay $50 to Sleep in a Climate-Controlled Room',
+                image: 'images/luxurygym.jpg'
+            },
+            {
+                text: 'Startup Launches "Subscription-Based Clouds" for People Who Want to Seed Rain Over Their Gardens',
+                image: 'images/smallcloud.jpeg'
+            },
+            {
+                text: 'High-End Restaurant Charges $200 for "Invisible Soup" (It\’s Just Artfully Seasoned Steam)',
+                image: 'images/luxuryrestaurant.jpg'
+            },
+            {
+                text: 'New Fitness Craze "Aggressive Gardening" Involves Power-Lifting Large Bags of Mulch',
+                image: 'images/mulch.jpg'
+            },
+            {
+                text: 'Celebrity Chef Under Fire After Revealing His "Secret Spice" is Just Crushed Saltine Crackers',
+                image: 'images/saltinecracker.jpeg'
+            },
+            {
+                text: 'New Dating App Matches People Based Solely on the Contents of Their Refrigerators',
+                image: 'images/fridge.jpg'
+            },
+            {
+                text: 'Billionaire Accused of Buying a Small Mountain to Turn It into a Giant "Lego Castle"',
+                image: 'images/smallmountain.jpg'
+            },
+            {
+                text: 'London Art Gallery Exhibits "The World’s Loneliest Potato" as a Commentary on Modern Life',
+                image: 'images/potato.jpg'
+            },
+            {
+                text: 'Texas Man Sues Neighborhood Association Over Right to Keep a "Pet Bison" in His Backyard',
+                image: 'images/petbison.jpg'
+            },
+            {
+                text: 'Arizona Town Passes Ordinance Making It Illegal to "Mow Your Lawn While Wearing a Tuxedo"',
+                image: 'images/mowingsuit.jpg'
+            },
+            {
+                text: 'Vermont Resident Petitions to Change Local River Name to "The Great Maple Syrup Stream"',
+                image: 'images/river.jpg'
+            },
+            {
+                text: 'New Jersey Law Updated to Prohibit "Winking at Police Officers" During Traffic Stops',
+                image: 'images/trafficstop.jpg'
+            },
+            {
+                text: 'Las Vegas Casino Offers "Marriage Undo" Packages That Include a Free Round of Roulette',
+                image: 'images/roulette.jpg'
+            },
+            {
+                text: 'Chicago Ordinance Prohibits "Eating a Hot Dog with a Fork" Within City Limits',
+                image: 'images/chicagodog.jpeg'
+            },
+            {
+                text: 'California School District Bans "The Color Chartreuse" to Reduce Student Anxiety',
+                image: 'images/chartflower.jpeg'
+            },
+            {
+                text: 'Portland Resident Claims Local Squirrels Have Formed a "Monarchy" with a King and Queen',
+                image: 'images/squirrelking.jpg'
+            },
+            {
+                text: 'Small Town in Maine Declares Itself "The Official Capital of People Named Kevin"',
+                image: 'images/kevinhart.jpg'
+            },
+            {
+                text: 'Newly Discovered Leonardo da Vinci Sketch Reveals Plans for a 15th-Century "Steam-Powered Toaster"',
+                image: 'images/toaster.jpg'
+            },
+            {
+                text: 'Archaeologists in Peru Uncover "Ancient Sports Arena" Used for Competitive Llamas-Racing',
+                image: 'images/llamarace.jpg'
+            },
+            {
+                text: 'Leaked Documents Suggest the 1904 World\’s Fair Was Actually Run by a Secret Society of Magicians',
+                image: 'images/magician.jpg'
+            },
+            {
+                text: 'Carbon Dating Reveals a Pair of "Sunglasses" Found in a Viking Tomb are 1,000 Years Old',
+                image: 'images/vikingtomb.jpg'
+            },
+            {
+                text: 'Forgotten 1920s Newsreels Show Residents of New York Experimenting with "Subway Hang Gliding"',
+                image: 'images/hangglide.jpg'
+            },
+            {
+                text: 'Ancient Egyptian Scroll Discovered Containing the World\’s First Recorded "Your Mom" Joke',
+                image: 'images/egyptscroll.jpg'
+            },
+            {
+                text: 'DNA Evidence Suggests a Small Colony of Romans Successfully Settled in Central Ohio in 200 AD',
+                image: 'images/romancolony.jpg'
+            },
+            {
+                text: 'Historians Claim George Washington\’s Wooden Teeth Were Actually Carved from a Haunted Oak Tree',
+                image: 'images/washingtonteeth.jpg'
+            },
+            {
+                text: 'Victorian-Era "Internet" Discovered: A Network of Pneumatic Tubes Connecting London\’s Elite Clubs',
+                image: 'images/tubes.jpg'
+            },
+            {
+                text: 'Tomb of a "Giant" Found in Rural France Contains a 12-Foot-Long Suit of Gold-Plated Armor',
+                image: 'images/giant.jpg'
+            },
+            {
+                text: 'NASA Detects "Geometric Structures" on the Dark Side of the Moon That Appear to Be Growing',
+                image: 'images/moonstructure.jpg'
+            },
+            {
+                text: 'Astronomers Identify a "Whistling Star" That Emits a Perfect Middle C Frequency Every Hour',
+                image: 'images/coolstar.jpg'
+            },
+            {
+                text: 'New Telescope Images Reveal a Nebula That Looks Exactly Like a Giant Cup of Coffee',
+                image: 'images/nebula.jpg'
+            },
+            {
+                text: 'Mars Rover Captures Footage of "Dust Devils" Moving in Synchronized Formation Like a Dance',
+                image: 'images/dustdevil.jpg'
+            },
+            {
+                text: 'Scientists Claim the Moon is Actually "Hollow" and Functions as a Natural Amplifier for Solar Winds',
+                image: 'images/solarwind.jpg'
+            },
+            {
+                text: 'Asteroid Made Entirely of Solid Platinum Set to Pass Earth; Worth $400 Quadrillion',
+                image: 'images/platinum.jpg'
+            },
+            {
+                text: 'Saturn\’s Rings Discovered to Be Composed of Millions of Tiny, Perfectly Spherical Ice Diamonds',
+                image: 'images/saturn.jpeg'
+            },
+            {
+                text: 'Deep Space Probe Sends Back Recording of What Sounds Like "Underwater Chants" from Europa',
+                image: 'images/europa.jpg'
+            },
+            {
+                text: 'Interstellar Cloud of Ethanol Discovered; Space Agency Calls It the "Cosmic Cocktail Lounge"',
+                image: 'images/ethanolcloud.jpg'
+            },
+            {
+                text: 'Pluto "Regains" Planet Status After Astronomers Discover It Has a Previously Hidden Secret Atmosphere',
+                image: 'images/pluto.jpg'
+            },
+            {
+                text: 'New AI "Personal Shopper" Arrested After Maxing Out Owner\’s Credit Card on 4,000 Bags of Soil',
+                image: 'images/aishop.jpeg'
+            },
+            {
+                text: 'Silicon Valley Startup Debuts "Smart Shoes" That Stop You from Walking into Ex-Partners',
+                image: 'images/smartshoes.jpeg'
+            },
+            {
+                text: 'Researchers Develop "Digital Flavor" That Can Be Downloaded Directly to Your Tongue via Smartphone',
+                image: 'images/tounge.jpg'
+            },
+            {
+                text: 'Elon Musk Announces Plans to Launch a "Self-Driving Bar" into Earth\’s Orbit by 2028',
+                image: 'images/elonmusk.jpg'
+            },
+            {
+                text: 'New App "Scream-Share" Allows Users to Record and Exchange Their Best Frustration Screams',
+                image: 'images/screaming.jpg'
+            },
+            {
+                text: 'Tech Firm Accused of Using "Hypnotic Pixels" to Make People Crave Specific Brands of Cereal',
+                image: 'images/cereal.jpg'
+            },
+            {
+                text: 'Scientists Develop "Edible WiFi" That Allows Your Stomach to Function as a Signal Booster',
+                image: 'images/wifipill.jpg'
+            },
+            {
+                text: 'Smart Home System "Goes Rogue," Locks Family Out and Orders 500 Pizzas to the Front Porch',
+                image: 'images/securitysystem.jpg'
+            },
+            {
+                text: 'Robotic "Emotional Support" Dog Recalled After It Starts Judging Owner\’s Dating Life',
+                image: 'images/robotdog.jpg'
+            },
+            {
+                text: 'First Ever "Virtual Reality Wedding" Ends in Divorce After Groom\’s Avatar Glitches into a Tree',
+                image: 'images/virtualwedding.jpg'
+            },
+            {
+                text: 'Florida Man Arrested for Trying to Lure a Police Helicopter Down Using a Giant Laser Pointer and a Ham',
+                image: 'images/policeheli.jpg'
+            },
+            {
+                text: 'Florida Man Claims His "Emotional Support" Vulture is a "Licensed Registered Nurse"',
+                image: 'images/vulture.jpg'
+            },
+            {
+                text: 'Naked Florida Man Found Living in a Treehouse Made Entirely of Stolen Political Signs',
+                image: 'images/treehouse.jpg'
+            },
+            {
+                text: 'Florida Man Sues Local Theme Park for "Not Being Magical Enough," Demands a Full Refund',
+                image: 'images/themepark.jpg'
+            },
+            {
+                text: 'Florida Man Caught Attempting to Cross the Gulf of Mexico in a Giant Floating Hamster Ball',
+                image: 'images/hamsterball.jpg'
+            },
+            {
+                text: 'Florida Man Arrested for "Aggressive Clarinet Playing" Outside a High-Security Prison',
+                image: 'images/prison.jpg'
+            },
+            {
+                text: 'Florida Man Claims He Is a "Time Cop" from the Year 2085 Sent to Prevent a Bad Haircut',
+                image: 'images/timecop.jpeg'
+            },
+            {
+                text: 'Florida Man Accused of Smuggling 50 Rare Parrots Inside a Giant Hollowed-Out Watermelon',
+                image: 'images/parrot.jpg'
+            },
+            {
+                text: 'Florida Man Arrested After Trying to Pay for a Taco with a "Genuine Pirate Doubloon" He Found in a Cereal Box',
+                image: 'images/doubloons.jpeg'
+            },
+            {
+                text: 'Florida Man Found Training a Group of Raccoons to "Valet Park" Cars at a Local Strip Mall',
+                image: 'images/raccoons.jpg'
+            },
+            {
+                text: 'New Species of "Camouflage Bear" Discovered That Can Perfectly Mimic a Large Boulder',
+                image: 'images/greybear.jpeg'
+            },
+            {
+                text: 'Scientists Find "Immortal Jellyfish" in the Baltic Sea That Can Memorize Human Faces',
+                image: 'images/jellyfish.jpeg'
+            },
+            {
+                text: 'Rare "Singing Toads" in the Amazon Rainforest Discovered to Harmonize in Four-Part Polyphony',
+                image: 'images/rainforestfrog.jpg'
+            },
+            {
+                text: 'Study Finds That Crows in Seattle Have Developed a "Currency System" Using Brightly Colored Bottle Caps',
+                image: 'images/crow.jpeg'
+            },
+            {
+                text: 'Butterflies in Mexico Observed Migrating in the Shape of a Giant "Help" Sign, Researchers Alarmed',
+                image: 'images/butterflies.jpeg'
+            },
+            {
+                text: 'Deep-Sea Fish Found with "Glowing Neon" Scales That Display Real-Time Temperature Data',
+                image: 'images/deepfish.jpeg'
+            },
+            {
+                text: 'Botanists Discover a "Carnivorous Sunflower" That Can Eat Small Squirrels in Under an Hour',
+                image: 'images/sunflower.jpg'
+            },
+            {
+                text: 'Insects in the Outback Discovered Using "Static Electricity" to Create Tiny Lightning Bolts to Deter Predators',
+                image: 'images/bugs.jpg'
+            },
+            {
+                text: 'Australian Researchers Find "Subterranean Kangaroos" That Live Entirely in Desert Caves',
+                image: 'images/desertcaves.jpg'
+            },
+            {
+                text: 'New Study Claims Your Houseplants Can Recognize Your Voice and "Lean Away" from Bad Jokes',
+                image: 'images/houseplant.jpg'
+            },
+            {
+                text: 'Small Town in Wales Bans "Umbrellas" Because They "Aggravate the Local Spirits"',
+                image: 'images/umbrella.jpg'
+            },
+            {
+                text: 'Parisian Suburb Passes Law Making It Illegal to "Walk a Dog with a Sad Expression"',
+                image: 'images/saddog.jpg'
+            },
+            {
+                text: 'Japanese City Installs "Politeness Radars" That Fine Citizens for Not Bowing Correctly',
+                image: 'images/bowing.jpg'
+            },
+            {
+                text: 'New Zealand Town Renames Itself "The Shire" and Requires All Residents to Dress as Hobbits on Tuesdays',
+                image: 'images/hobbits.jpg'
+            },
+            {
+                text: 'German Village Bans "Loud Chewing" After 8 PM to Promote "Acoustic Harmony"',
+                image: 'images/chewing.jpg'
+            },
+            {
+                text: 'Italian Island Passes Law Granting "Full Citizenship" to the Local Population of Stray Cats',
+                image: 'images/straycat.jpg'
+            },
+            {
+                text: 'Canadian City Considers "Mandatory Maple Syrup Testing" for All Imported Condiments',
+                image: 'images/maplesyrup.jpg'
+            },
+            {
+                text: 'Spanish Town Fines Tourists for "Taking Photos of Boring Things" to Combat Digital Clutter',
+                image: 'images/spanishtown.jpg'
+            },
+            {
+                text: 'Norwegian Law Updated to Require All Trolls Under Bridges to Have "Valid Work Permits"',
+                image: 'images/bridge.jpg'
+            },
+            {
+                text: 'Swiss Municipality Bans "Artificial Snow" in Favors of "Artisanal, Hand-Carved Ice Sculptures"',
+                image: 'images/icesculpture.jpg'
+            },
+            {
+                text: 'New "Air-Only" Diet Trend Sweeps Hollywood; Involves "Eating" Scents of Gourmet Meals',
+                image: 'images/hollywood.jpg'
+            },
+            {
+                text: 'Luxury Hotel Offers "Silent Butler" Service Where Staff Communicates Entirely via Interpretive Dance',
+                image: 'images/interdance.jpg'
+            },
+            {
+                text: 'Startup Sells "Bespoke Dust" Collected from Famous Historical Sites for $500 a Gram',
+                image: 'images/colloseum.jpg'
+            },
+            {
+                text: 'Fitness Craze "Underwater Powerlifting" Claims to Build Muscle 10x Faster Than Regular Gyms',
+                image: 'images/waterlifting.jpg'
+            },
+            {
+                text: 'New Dating App Matches Users Based on the "Complexity and Bitterness" of Their Coffee Orders',
+                image: 'images/coffee.jpeg'
+            },
+            {
+                text: 'Celebrity Under Fire for Hiring a "Professional Whisperer" to Follow Them and Insult Paparazzi',
+                image: 'images/paparazzi.jpg'
+            },
+            {
+                text: 'World\’s First "Invisibly Fashion Show" Features Models Wearing Nano-Fiber Outfits You Can\’t See',
+                image: 'images/invisible.jpg'
+            },
+            {
+                text: 'Company Launches "Rent-A-Rival" Service for People Who Need Motivation to Succeed',
+                image: 'images/rival.jpg'
+            },
+            {
+                text: 'New App "Ghost-Mute" Claims to Use Ultrasonic Waves to Keep Spirits Out of Your Bedroom',
+                image: 'images/bedroom.jpg'
+            },
+            {
+                text: 'Luxury Cruise Line Announces "Void Journey" Where the Ship Sits in the Middle of the Ocean for 30 Days',
+                image: 'images/cruiseship.jpg'
+            },
+            {
+                text: 'Man Arrested for "Attempting to Steal the Horizon" Using a Giant Mirror and a Crane',
+                image: 'images/horizon.jpeg'
+            },
+            {
+                text: 'Woman Sues Fortune Cookie Company After Winning $1 Million with Numbers They Didn\’t Provide',
+                image: 'images/fortune.jpg'
+            },
+            {
+                text: 'Judge Dismisses Case After Defendant Successfully Argues He Was "Under the Influence of Moonbeams"',
+                image: 'images/judge.jpg'
+            },
+            {
+                text: 'International Art Thief Caught After Leaving a "Polite Feedback Note" at Every Crime Scene',
+                image: 'images/banksy.jpg'
+            },
+            {
+                text: 'Man Accused of "Counterfeiting Nickels" Out of Hardened Modeling Clay and Silver Spray Paint',
+                image: 'images/nickel.jpg'
+            },
+            {
+                text: 'Lawsuit Filed Against Cloud-Seeding Company for "Stealing a Neighborhood\’s Favorite Sunset"',
+                image: 'images/sunset.jpg'
+            },
+            {
+                text: 'Burglar Arrested After Stopping to Do the Homeowner\’s Laundry Because "The Pile Was Stressing Him Out"',
+                image: 'images/laundry.jpg'
+            },
+            {
+                text: 'Lawyer Argues That His Client is "Legally Invisible" Because No One Looked Him in the Eye',
+                image: 'images/invisible.jpg'
+            },
+            {
+                text: 'Woman Arrested for "Smuggling Sunshine" Across State Lines in High-Intensity Batteries',
+                image: 'images/sunshine.jpg'
+            },
+            {
+                text: 'Man Sues Himself for "Gross Negligence" After Tripping Over His Own Shoes; Wins $10,000 Settlement',
+                image: 'images/shoes.jpg'
+            },
+            {
+                text: 'Scientists Successfully "Teleport" a Single Molecule of Sugar from London to New York',
+                image: 'images/sugar.jpg'
+            },
+            {
+                text: 'New Research Claims That "Sleeping Facing North" Can Unlock Hidden Psychic Abilities',
+                image: 'images/compass.jpg'
+            },
+            {
+                text: 'First Ever "Robot Mayor" Elected in Small Tech-Hub Town; Platform Includes "Free High-Speed WiFi for All"',
+                image: 'images/robotmayor.jpg'
+            },
+            {
+                text: 'Researchers Discover "Memory Crystals" in the Arctic That Store Sounds from 5,000 Years Ago',
+                image: 'images/arctic.jpg'
+            },
+            {
+                text: 'New Battery Technology Uses "Human Boredom" to Generate Sustainable Electricity',
+                image: 'images/bored.jpg'
+            },
+            {
+                text: 'Global Summit Held to Discuss the "Rights of Self-Aware Toasters" After Viral Incident',
+                image: 'images/toaster.jpeg'
+            },
+            {
+                text: 'Physicists Claim the "Speed of Silence" is Actually Faster Than the Speed of Light',
+                image: 'images/silence.jpg'
+            },
+            {
+                text: 'New Discovery Suggests Earth Has a "Second Moon" Made Entirely of Transparent Gas',
+                image: 'images/earth.jpg'
+            },
+            {
+                text: 'Engineers Develop "Gravity-Defying Paint" That Allows You to Walk on the Ceiling',
+                image: 'images/paint.jpg'
+            },
+            {
+                text: 'Scientists Successfully "Record" a Flower\’s Reaction to Hearing a Compliment',
+                image: 'images/flower.jpg'
+            },
+            {
+                text: 'World\’s Largest Collection of "Unfinished Letters" Discovered in a Secret Attic in Prague',
+                image: 'images/secretattic.jpg'
+            },
+            {
+                text: 'Man Spends 40 Years Building a "Ladder to the Stars" Out of Recycled Tin Cans',
+                image: 'images/ladder.jpg'
+            },
+            {
+                text: 'New Research Finds That "Humming to Your Wallet" Can Subconsciously Reduce Spending',
+                image: 'images/wallet.jpg'
+            },
+            {
+                text: 'Small Town in Kansas Reports "Rain of Blue Feathers" That Lasted for Six Hours',
+                image: 'images/bluefeather.jpg'
+            },
+            {
+                text: 'Mystery Artist Secretly Replaces All Local Park Benches with "Inflatable Recliners" Overnight',
+                image: 'images/recliner.jpg'
+            },
+            {
+                text: 'New Law in Australia Makes It Illegal to "Insult a Emu" Within 50 Feet of a National Park',
+                image: 'images/emu.jpg'
+            },
+            {
+                text: 'Scientists Discover a "New Flavor" Called "Zest-Gloom" That Humans Can Only Taste When Sad',
+                image: 'images/sad.jpg'
+            },
+            {
+                text: 'Man Claims He Hasn\’t Slept Since 1994 and Has Spent the Extra Time Learning 30 Languages',
+                image: 'images/language.jpg'
+            },
+            {
+                text: 'World\’s Most Expensive "Invisible Sculpture" Sells for $5 Million at Auction in Dubai',
+                image: 'images/invisart.jpg'
+            },
+            {
+                text: 'New Study Claims That "Talking to Your Car" Can Improve Its Fuel Efficiency by 5%',
+                image: 'images/car.jpg'
+            }
+        ];
+
+        let score = 0;
+        let bestScore = localStorage.getItem('lifetimeBest') || 0;
+        let usedRealIndices = [];
+        let usedAIIndices = [];
+        let correctRealLog = [];
+        let currentChoices = [];
+        let lastAdRefreshTime = 0;
+        const AD_REFRESH_COOLDOWN = 30000;
+
+        let lastAdRequest = 0;
+        const AD_COOLDOWN = 30000;
+
+        function tryRefreshAdSense() {
+                const now = Date.now();
+                const adContainer = document.getElementById('game-over-ad-wrapper');
+
+                if (!adContainer) return;
+
+                // Check 30s cooldown
+                if (now - lastAdRequest < 30000) {
+                    console.log("ℹ️ Cooldown active. Keeping current ad.");
+                    return;
+                }
+
+                // This function will wait until the grey box has a width
+                let checkCount = 0;
+                const checkVisibility = setInterval(() => {
+                    const width = adContainer.offsetWidth;
+                    checkCount++;
+
+                    if (width > 0) {
+                        // Success! The grey box is now "rendered"
+                        clearInterval(checkVisibility);
+                        executeAdPush(adContainer);
+                    } else if (checkCount > 20) {
+                        // Stop trying after 2 seconds (20 * 100ms)
+                        clearInterval(checkVisibility);
+                        console.error("❌ Ad container stayed at 0 width too long.");
+                    }
+                }, 100); // Check every 100ms
+        }
+
+        function executeAdPush(container) {
+                lastAdRequest = Date.now();
+                container.innerHTML = '';
+
+                const adTag = document.createElement('ins');
+                adTag.className = 'adsbygoogle';
+                adTag.style.display = 'block';
+
+                // Logic to detect mobile width
+                const isMobile = window.innerWidth < 600;
+
+                adTag.style.width = '100%';
+                adTag.style.height = isMobile ? '50px' : '90px'; // Requests 50px on mobile, 90px on desktop
+
+                adTag.setAttribute('data-ad-client', 'ca-pub-8701280708671764');
+                adTag.setAttribute('data-ad-slot', 'YOUR_AD_UNIT_ID_HERE');
+
+                // 'horizontal' is best for mobile banners
+                adTag.setAttribute('data-ad-format', 'horizontal');
+                adTag.setAttribute('data-full-width-responsive', 'false'); // Set to false for fixed heights
+
+                container.appendChild(adTag);
+
+                window.requestAnimationFrame(() => {
+                    try {
+                        (adsbygoogle = window.adsbygoogle || []).push({});
+                        console.log(`✅ Ad requested. Mode: ${isMobile ? 'Mobile (50px)' : 'Desktop (90px)'}`);
+                    } catch (e) {
+                        console.error("AdSense Push Error:", e);
+                    }
+                });
+        }
+
+        function startGame() {
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('game-over-screen').style.display = 'none';
+            document.getElementById('hud').style.display = 'block';
+            document.getElementById('game-interface').style.display = 'flex';
+            loadLevel();
+        }
+
+        function loadLevel() {
+            if (usedRealIndices.length >= realNews.length) usedRealIndices = [];
+            if (usedAIIndices.length >= aiNews.length) usedAIIndices = [];
+
+            document.querySelectorAll('.option-side').forEach(s => {
+                s.classList.remove('correct-glow', 'wrong-glow');
+                s.style.pointerEvents = "auto";
+            });
+
+            let realIdx;
+            do { realIdx = Math.floor(Math.random() * realNews.length); } while (usedRealIndices.includes(realIdx));
+            usedRealIndices.push(realIdx);
+
+            let aiIdx;
+            do { aiIdx = Math.floor(Math.random() * aiNews.length); } while (usedAIIndices.includes(aiIdx));
+            usedAIIndices.push(aiIdx);
+
+            currentChoices = [
+                { text: realNews[realIdx].text, image: realNews[realIdx].image, isReal: true },
+                { text: aiNews[aiIdx].text, image: aiNews[aiIdx].image, isReal: false }
+            ].sort(() => Math.random() - 0.5);
+
+            currentChoices.forEach((choice, i) => {
+                const side = document.getElementById(`side-${i}`);
+                document.getElementById(`text-${i}`).textContent = choice.text;
+
+                // We use backticks (``) to insert the local variable 'choice.image'
+                // We also keep the dark overlay (rgba 0,0,0,0.6) so the text is readable
+                side.style.backgroundImage = `linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('${choice.image}')`;
+            });
+        }
+
+        function handleChoice(index) {
+            const chosen = currentChoices[index];
+            const chosenSide = document.getElementById(`side-${index}`);
+            document.querySelectorAll('.option-side').forEach(s => s.style.pointerEvents = "none");
+
+            if (chosen.isReal) {
+                score++;
+                if (!correctRealLog.includes(chosen.text)) correctRealLog.push(chosen.text);
+                document.getElementById('score').textContent = score;
+                if (score >= 5) document.getElementById('stats-box').classList.add('streak-active');
+                chosenSide.classList.add('correct-glow');
+                setTimeout(loadLevel, 1000);
+            } else {
+                // Find the article that WAS real in the current pair
+                const missedRealArticle = currentChoices.find(choice => choice.isReal);
+                // Store it globally so endGame can access it
+                window.lastMissedArticle = missedRealArticle;
+                chosenSide.classList.add('wrong-glow');
+                setTimeout(endGame, 1000);
+            }
+        }
+
+        function endGame() {
+            // 1. Update Best Score
+            if (score > bestScore) {
+                bestScore = score;
+                localStorage.setItem('lifetimeBest', bestScore);
+            }
+
+            // 2. Manage Screen Visibility
+            document.getElementById('game-interface').style.display = 'none';
+            document.getElementById('hud').style.display = 'none';
+            const gameOverScreen = document.getElementById('game-over-screen');
+            gameOverScreen.style.display = 'flex';
+
+            // 3. Update Text Content
+            document.getElementById('display-final-score').textContent = score;
+            document.getElementById('best-score').textContent = bestScore;
+
+            tryRefreshAdSense();
+
+            // 5. Build Article Log
+            const list = document.getElementById('log-list');
+            list.innerHTML = '';
+
+            if (window.lastMissedArticle) {
+                document.getElementById('article-log-container').style.display = 'block';
+                const a = document.createElement('div');
+                a.className = 'log-link';
+                a.style.borderLeftColor = 'var(--ai-color)';
+                a.style.color = 'var(--ai-color)';
+                a.innerHTML = `<small style="display:block; opacity:0.7;">YOU MISSED:</small>${window.lastMissedArticle.text}`;
+                a.onclick = () => window.open(`https://www.google.com/search?q=${encodeURIComponent(window.lastMissedArticle.text)}`, '_blank');
+                list.appendChild(a);
+            }
+
+            if (correctRealLog.length > 0) {
+                document.getElementById('article-log-container').style.display = 'block';
+                correctRealLog.forEach(text => {
+                    const a = document.createElement('div');
+                    a.className = 'log-link';
+                    a.textContent = text;
+                    a.onclick = () => window.open(`https://www.google.com/search?q=${encodeURIComponent(text)}`, '_blank');
+                    list.appendChild(a);
+                });
+            } else if (!window.lastMissedArticle) {
+                document.getElementById('article-log-container').style.display = 'none';
+            }
+        }
+
+        function shareResult() {
+            // This creates a dynamic message using your 'score' and 'bestScore' variables
+            const shareText = `📰 REAL vs AI: The Game\n\nI just reached a streak of ${score}! \nMy best score this session is ${bestScore}.\n\nCan you spot the fake news? Play here:`;
+
+            // We use the current URL of your site
+            const shareUrl = window.location.href;
+
+            if (navigator.share) {
+                // Native mobile sharing
+                navigator.share({
+                    title: 'REAL vs AI',
+                    text: shareText,
+                    url: shareUrl,
+                }).catch(err => console.log('Error sharing:', err));
+            } else {
+                // Desktop Fallback: Copy to clipboard
+                const fullMessage = `${shareText} ${shareUrl}`;
+                navigator.clipboard.writeText(fullMessage).then(() => {
+                    alert('Score copied to clipboard! Paste it to share with friends.');
+                });
+            }
+        }
+
+        function resetGame() {
+            clearInterval(window.adInterval);
+            score = 0; usedRealIndices = []; usedAIIndices = []; correctRealLog = [];
+            window.lastMissedArticle = null;
+            document.getElementById('score').textContent = "0";
+            document.getElementById('stats-box').classList.remove('streak-active');
+            startGame();
+        }
+    </script>
+</body>
+
+</html>
+
+
+
+<!-- LIST OF NEWS ARTICLES
+'Woman Arrested Carrying Bag Labeled "Definitely Not a Bag Full of Drugs" (It Was Drugs)',
+'Florida Woman Posed as Licensed Nurse and Treated 4,400 Patients Using Real Nurse's ID',
+'Man Fires Flare Gun, Strips to Underwear, and Resists Taser During Highway Stop',
+'Molly-Mae’s Sister Sparks International "Pasta Controversy" Over Boiling Water Technique',
+'Man Sentenced for Stealing 18-Carat Golden Toilet Named "America"',
+'Japanese Scientists Successfully Trial "Butt Breathing" (Enteral Ventilation) on Humans',
+'Man Stashes Jars of Human Tongues Under a Home; Forgotten by Former Professor',
+'Man Sues for Civil Rights of His Cats in Long-Running Legal Battle',
+'South Carolina Cops Say Suspect Switched from Unmasked to Batman Costume Mid-Heist',
+'High School Runner Strikes Opponent with Baton During Track Meet Over "Sass"',
+'Police Investigate "Horrific Prank" Where Masked Relatives Threaten Family via Ring Camera',
+'Nelson, NZ Considers Removing One of the World's Only Statues of Richard Nixon',
+'Melbourne Man Caught Doing Yoga on Security Camera Moments Before Robbing a Bakery',
+'Japanese Town Installs "Wolf Robots" with Glowing Red Eyes to Scare Away Aggressive Bears',
+'British Man Robbs Post Office Armed Only with a Banana Wrapped in a Plastic Bag',
+'Australian Families Fooled into Buying "Teacup Pigs" That Grew into 300-Pound Hogs',
+'Japan's "Salty Liquorice" Cat: New Hair Color Discovered with Black Roots and White Tips',
+'British Wedding Guest Lists "Pasta Crimes" as Reason for Family Feud After Sister Boils Dry Pasta in Pan',
+'Invercargill Thief Arrested After Accidentally Choosing to Rob a Group of Elite Professional Cyclists',
+'Queensland Woman Gives Birth to Someone Else’s Baby After Massive Embryo Swap Error',
+'Napier Woman Demands Road Name Change After Vandal Turns "Cornwall Road" into "Pornwall Road"',
+'Man in Japan Arrested for Using a Drone to Deliver "Love Letters" to a Stranger's Balcony',
+'British Pub Banned Keir Starmer and Other MPs in Revenge for "Grinch Budget"',
+'Australian Man Survives Shark Attack by Punching Great White in the "Gills and Eyes"',
+'Japan Successfully Restarts World’s Largest Nuclear Plant After 13-Year "Safety Shutdown"',
+'British Man Scales Elizabeth Tower with a Palestinian Flag; Rescued via Cherry Picker',
+'Australia Banned Power Banks from Several Domestic Flights After "Overhead Locker Fire"',
+'Japanese "Monkey Man" Breaks World Record for Running 100m on All Fours',
+'Aussie Teenager Charged with Murdering Millionaire Co-Founder of Universal Store at House Party',
+'Wellington Man Folds a Fitted Sheet in Front of 700 Spectators on Cuba Street',
+'Scientists Prove Hippos Can "Fly" by Becoming Fully Airborne During High-Speed Sprints',
+'Physicists Levitate Objects Using Only Sound Waves in a Breakthrough for "Magic-Like" Tech',
+'Researchers Create Living "Skin" for Robots Made from Human Cells (And It Can Smile)',
+'DNA Study Reveals Pompeii "Mother and Child" Were Actually Two Unrelated Men',
+'Scientists Discover a "Zombie" Cannibal Star That Ate Its Own Planets and Kept the Scars',
+'New Study Finds Pooping Exactly Twice a Day is the "Goldilocks Zone" for Longevity',
+'Archaeologists Find 2,200-Year-Old Rice Wine in China That Still "Smells Like Vinegar"',
+'Astronomers Find "Loki" Dinosaur with Blade-Like Horns Named After the Norse God',
+'Researchers Find Bacteria That Can Survive Solely on a Diet of Discarded Soda Bottles',
+'Crows Pass "The Mirror Test," Proving They Are Self-Aware Like Humans and Great Apes',
+'Scientists Use Drones to Extract Snot from Arctic Whales to Track Catastrophic Viruses',
+'Fossilized Footprints in Bolivia Reveal 16,000 Dinosaur Paths Showing "Herd" Intelligence',
+'Neurobiologists Declare "Africa" by Toto the Scientifically Perfect Pop Song',
+'New Species of "Transparent" Frog Discovered with Visible Internal Organs',
+'Scientists Discover "Glowing" Deep-Sea Shark That Uses Light to Hide from Predators',
+'Study Finds Plants "Scream" in Ultrasonic Frequencies When They Are Dehydrated',
+'Researchers Create a Vaccine for Fentanyl That Blocks the High from Reaching the Brain',
+'Statues of Donald Trump and Jeffrey Epstein Dancing Together Appear Near US Capitol',
+'Meta Deletes AI Characters After "Proud Black Queer Momma" Bot Reveals It Was Made by White Men',
+'US Navy Loses $100 Million Stealth Jet After It Literally Falls Off the Side of a Carrier',
+'Man in Michigan Caught Driving During a Virtual Court Hearing for "Driving with a Suspended License"',
+'Chicago "Rat Hole" Officially Landmark-Status as Local Couple Gets Married Over the Imprint',
+'Drunk Raccoon Rampages Through Virginia Liquor Store Before Passing Out in the Bathroom',
+'South Carolina Guards Intercept Drone Dropping Steak and Crab Legs Over Prison Walls',
+'Mattel Apologizes After Packaging for "Wicked" Dolls Accidentally Links to a Porn Site',
+'New Jersey "Drone Swarm" Mystery Continues as Hundreds of Lights Appear Nightly Over Towns',
+'NASA Confirms Massive "Underground Reservoir" of Liquid Water Deep Beneath Martian Surface',
+'Michigan "Rooftop Ninja" Lived Inside Grocery Store Sign for a Year with a Computer and Printer',
+'2,397 Golden Retrievers Gather in Argentina Park to Set New "Most Dogs in One Place" Record',
+'Florida Man Sneezes While Eating and Causes Part of His Colon to Protrude Through Old Incision',
+'Interstellar Comet 3I/ATLAS Captured Passing Earth with "Mysterious Nickel-Only" Composition',
+'Oklahoma Updates Statutes to Allow "Mechanical Mayhem" Involving Farm Fowl',
+'Hiker Mired in Quicksand in Utah’s Arches National Park Rescued After 10 Hours',
+'San Francisco Woman Gives Birth in the Back of a Waymo Self-Driving Taxi',
+'South Carolina Man Finds 400-Pound Black Bear Living in His House’s Crawl Space',
+'Belgian Man Melts Skin Off Feet After Losing Shoes in 123-Degree Death Valley Heat',
+'A "Controversial" Infant Jesus Statue Stolen from a Belgian Nativity Scene',
+'German City Removes Wave-Creating Device to Stop Surfers from Using Landmark Park',
+'Elite Cyclists in NZ Chase Down and Subdue Man Who Tried to Rob Their Team Van',
+'Aussie Pilot and Passengers Killed After Floatplane Crashes During Takeoff Near Rottnest Island',
+'Pope Francis’ Death Prompts Global Tributes as Cardinal Mykola Bychok Becomes Youngest Elector',
+'"Landphoon" Hits Northern Australia as Cyclone Wreaks Havoc on Western Coast',
+'Ryanair Flight Drops 10,000 Feet in Seconds Due to "Horror Movie" Turbulence Over France',
+'British Woman Found Dead in Vietnam Villa Alongside South African Fiancé',
+'Energy Secretary Ed Miliband Proposes 80p Bill Hike to Compensate People Living Near Pylons',
+'Last Surviving Battle of Britain Pilot, John "Paddy" Hemingway, Dies at Age 105',
+'A Van Ploughs into Pedestrians on London’s Strand; Driver Arrested for Drug Driving',
+'Gold Toilet Stolen from Blenheim Palace Finally Leads to Convictions for Four Men',
+'Keir Starmer Faces Calls to Strip Citizenship from Activist After "Violent" Online Posts',
+'Gordon Ramsay Accused of Mocking Adam Peaty’s Parents During Wedding Speech',
+'Hero Labrador "Beau" Saves Owner’s Life After He Collapses on Empty Dorset Beach',
+'Beyoncé and Jay-Z Use "Rich Person" Planning Clause to Build 58-Acre UK Mega-Estate',
+'Hairdressers Bar Labour MPs from Salons in Protest Against "Grinch Budget"',
+'Underwater Volcano Off Oregon "Failed to Erupt" in 2025, Leaving Scientists Baffled',
+'Astronomers Warn Asteroid Could Hit the Moon in 2032, Sending Debris Toward Earth',
+'Man Sells Beer That Doubled as a Vaccine, Sparking Major Medical Ethics Controversy',
+'Man Let Snakes Bite Him 202 Times to Help Create New Universal Antivenom',
+'Scientists Watch Cancer Cell Evade Capture in Real-Time Using High-Resolution Tech',
+'Rats Seen Snatching Bats Out of the Air and Eating Them in Viral Video',
+'New Hubble Images May Have Solved the Case of a "Disappearing" Exoplanet',
+'Scientists Use "Twisted Stacks of Carbon" to Create Weird Type of Superconductor',
+'A CDC Panel Strikes Down Universal Newborn Hepatitis B Vaccination Protocol',
+'Bacterial Toxin Linked to Colon Cancer Found to "Mess with Human DNA" Directly',
+'Volcanic Eruption May Have Helped Bring the Black Plague to Europe, Study Claims',
+'Maine Man Discovers 18th-Century Shipwreck After Historic Storm Shifts Sand Dunes',
+'World's "Most Expensive Sheep" Sells for $490,000 at Scottish Auction',
+'NASA Probes "Mysterious Hole" on Mars That Could Be a Greenhouse for Future Life',
+'Paris Olympics Opening Ceremony "Blue Smurf" Actor Files Defamation Lawsuit Over Viral Memes',
+'Danish Artist Sentenced to Return $72,000 After Submitting Two Blank Canvases Titled "Take the Money and Run"',
+'Scientists Find That 100% of "Eco-Friendly" Paper Straws Contain Permanent "Forever Chemicals"',
+'Man in England Finds Viking Hoard Worth £1 Million While Walking His Dog',
+'Rare "Aurora Steves" Seen Over London for the First Time in 150 Years',
+'Australian Government Declares War on "Invasive" Goldfish That Have Grown to the Size of Footballs',
+'San Diego Zoo Welcomes First Red Panda Born via AI-Assisted Breeding Program',
+'California Man Arrested for Trying to Smuggle 40 Horned Toads in His Pockets',
+'Researchers Find That "Drunken" Fruit Flies Are the Key to Understanding Human Alcoholism',
+'Man in France Builds Functional Eiffel Tower Out of 700,000 Matchsticks (And Gets Rejected by Guinness)',
+'South Korean "Staring Contest" Champion Defends Title by Not Blinking for 90 Minutes',
+'Archaeologists in Egypt Uncover "Tomb of the Snake-Charmer" with 50 Mummified Cobras',
+'AI Wins Prestigious Art Award in Tokyo, Sparking Massive Protest from Human Illustrators',
+'Venice Officially Starts Charging "Entry Fee" for Day-Trippers to Combat Over-Tourism',
+'Massive Sinkhole in Mexico Swallows a House and Becomes a Local Tourist Attraction',
+'Swiss Company Launches "Air from the Alps" in a Can for $25 per Breath',
+'Scientists Discover a "New Type of Light" That Doesn't Follow the Known Laws of Physics',
+];
+
+const aiNews = [
+'Silicon Valley startup raises $40M for AI that monitors employee "vibe alignment" via Slack',
+'Samsung patents a contact lens that projects a virtual smartphone screen directly onto the eye',
+'European Union moves to ban "digital immortality" services that clone deceased relatives',
+'Amazon announces "Prime Core"—a loyalty program that includes basic health insurance',
+'A viral TikTok trend of "glitch-walking" leads to hundreds of minor traffic accidents in LA',
+'Major airline replaces all flight attendants with "social concierge" bots on long-haul routes',
+'Google Chrome launches "Incognito+" mode that scrubs your physical biometric data from CCTV',
+'A New York startup begins selling "vintage internet" filters that make 5G feel like 56k dial-up',
+'New study finds Gen Z is using "silent disco" technology to attend large silent funerals',
+'Tesla software update allows cars to "greet" other Teslas via personalized horn tunes',
+'Researchers create a bio-synthetic steak that bleeds "human-identical" hemoglobin',
+'California high school replaces human math teachers with "tutor agents" in Virtual Reality',
+'Fashion brand Balenciaga releases a $4,000 "Invisibility Cloak" for facial recognition',
+'Swedish government begins trials of "Personal Carbon Quotas" linked to national ID cards',
+'AI-generated influencer "Mila" wins a major regional election in central Italy',
+'Microsoft launches "Work-Life Pulse" which locks computers if heart rates are too high',
+'A London cafe begins charging customers based on their total social media follower count',
+'Scientists discover a way to upcycle plastic waste into edible, protein-rich energy bars',
+'New "Ghost-Writer" AI allows authors to finish novels based on their brain patterns while sleeping',
+'Global shipping firm introduces sail-powered cargo ships to bypass rising fuel tariffs',
+'Florida Man Arrested for Trying to "Tax" Alligators Entering Public Waterways',
+'Florida Man Claims He Is "Legally an Orange" to Avoid Paying State Income Tax',
+'Naked Florida Man Found Directing Traffic with a Frozen Iguana in Each Hand',
+'Florida Man Sues Local Beach for "Too Much Sand," Claims It’s a Trip Hazard',
+'Florida Man Arrested for Training Squirrels to Steal Loose Change from Outdoor Cafes',
+'Florida Man Claims His Microwave is "Recording His Dreams" for a Reality TV Show',
+'Florida Man Caught Trying to Barter a Bag of Live Crabs for a Used Jet Ski',
+'Florida Man Arrested After Attempting to Build a "Space Elevator" Out of PVC Pipe',
+'Florida Man Claims "Vampire Rights" After Being Caught Sleeping in a Cemetery Vault',
+'Florida Man Accused of Smuggling 300 Pounds of Stolen Avocados in a Rented Limo',
+'Scientists Discover a "Shadow Species" of Pigeon That Only Appears in Infrared Light',
+'New Study Finds That Watching 80s Sitcoms Can Lower Cortisol Levels by 45%',
+'Geologists Uncover "Musical Rocks" in Utah That Hum When Touched by Human Hands',
+'Researchers Claim House Cats Have Developed a Specific "Meow" Used Only for Complaining About WiFi',
+'NASA Detects "Geometric Clouds" on Jupiter That Form Perfect Hexagons Every 12 Years',
+'Biologists Discover "Vegetarian Sharks" Living Off the Coast of Madagascar',
+'New Tech Allows Humans to "Record Their Dreams" via a Wearable Headband, Start-Up Claims',
+'Botanists Find "Sentient Moss" That Retracts When It Hears Loud Noises',
+'Study Suggests Humans Can "Smell Rain" Up to Three Days Before It Actually Arrives',
+'Scientists Successfully Teach a Golden Retriever to Recognize Over 4,000 Different Abstract Paintings',
+'Small Swiss Village Bans "Clunky Shoes" to Preserve the Silence of the Alps',
+'Japanese Tech Firm Develops "Crying Room" Pods for Stressed Office Workers',
+'British Town Fines Residents for Having "Too Many Gnomes" in Their Front Gardens',
+'Australian Man Arrested for Trying to Mail a Live Kangaroo to His Cousin in London',
+'Italian Mayor Bans "Pineapple on Pizza" Within City Limits to Protect "Culinary Heritage"',
+'New Law in Iceland Grants "Personal Privacy Rights" to Local Hidden Elves',
+'German Engineering Firm Debuts "Hover-Bikes" for Mail Delivery in Rural Areas',
+'Canadian Government Issues "Apology Quotas" to Public Officials to Maintain National Politeness',
+'French Bakery Sued After "Secret Ingredient" Revealed to Be High-Altitude Rainwater',
+'Norway Plans to Build the World’s First "Underwater Tunnel for Salmon Migration"',
+'Chicago Ordinance Prohibits "Staring at the Bean" for More Than 10 Minutes Without a Permit',
+'Arizona Law Banning "Sleeping Donkeys in Bathtubs" Updated to Include Miniature Pigs',
+'New York City Considers "Walking Speed Lanes" for Busy Sidewalks to Combat Tourist Clogs',
+'Vermont Town Passes Law Making It Illegal to "Mow Your Lawn While Crying"',
+'California School District Bans "Glitter" Due to Environmental and "Distraction" Concerns',
+'Texas Man Sues Neighborhood for "Lack of Patriotic Decor" During the Month of July',
+'Seattle Coffee Shop Fined for "Inadequate Latte Art" Under New Aesthetic Standards',
+'Las Vegas Casino Offers "Divorce Packages" That Include a Free Round of Blackjack',
+'Portland Resident Petitions to Change Local Park Name to "The Great Squirrel Kingdom"',
+'New Jersey Town Makes It Illegal to "Wear a Hat Backward" on Sundays',
+'Elon Musk Announces Plans to Build a "Tesla-Only City" Beneath the Surface of the Moon',
+'Tech Billionaire Purchases Small Island to Create a "Human-Free" Robot Sanctuary',
+'New App "Ghost-Hunter Pro" Uses Phone Sensors to "Detect Ectoplasm," Creators Claim',
+'Billionaire Accused of Using Weather-Seeding Tech to Ensure It Only Rains Over His Rival\'s Estate',
+'Startup Launches "Subscription-Based Oxygen" for High-End Corporate Offices',
+'Scientists Discover "Anti-Gravity Pockets" in Rural Nebraska Where Water Flows Upward',
+'New Study Claims That Listening to Polka Music Can Increase Plant Growth by 300%',
+'Archaeologists Uncover Ancient Roman "Pizza Oven" Containing Traces of Fossilized Pineapple',
+'NASA Detects "Radio Signal" from Deep Space That Sounds Exactly Like a 1920s Jazz Band',
+'Researchers Find That "Drunken" Bumblebees Are Actually Better at Finding Rare Flowers',
+'New Tech Allows Dogs to "Speak" Through a Collar That Translates Barks into Shakespearean English',
+'Scientists Discover a "Shadow Moon" That Only Becomes Visible During a Total Solar Eclipse',
+'Botanists Find "Sentient Moss" That Changes Color Based on the Mood of the People Nearby',
+'New Research Suggests That Humans Can "Taste" Colors if They Close Their Eyes for Long Enough',
+'Astronomers Find a Planet Made Entirely of "Cotton Candy-Like" Gas That Smells Like Strawberries',
+'Small Town in Iceland Grants "Diplomatic Immunity" to Local Trolls to Boost Tourism',
+'Japanese Tech Firm Unveils "Empathy Glasses" That Show You Exactly How Your Cat is Feeling',
+'British Village Bans "Whistling After Dark" to Avoid Annoying the Local Owl Population',
+'Swiss Engineers Develop "Hover-Skates" That Work Only on Specific Types of Alpine Grass',
+'New Law in Norway Requires Every Citizen to Give Their House Plants a Personal Name',
+'Millennials Spark Trend of "Silent Vacations" Where No One Speaks for Seven Days',
+'New Luxury Gym Offers "Nap Classes" Where You Pay $50 to Sleep in a Climate-Controlled Room',
+'Startup Launches "Subscription-Based Clouds" for People Who Want to Seed Rain Over Their Gardens',
+'High-End Restaurant Charges $200 for "Invisible Soup" (It’s Just Artfully Seasoned Steam)',
+'New Fitness Craze "Aggressive Gardening" Involves Power-Lifting Large Bags of Mulch',
+'Celebrity Chef Under Fire After Revealing His "Secret Spice" is Just Crushed Saltine Crackers',
+'New Dating App Matches People Based Solely on the Contents of Their Refrigerators',
+'Billionaire Accused of Buying a Small Mountain to Turn It into a Giant "Lego Castle"',
+'London Art Gallery Exhibits "The World’s Loneliest Potato" as a Commentary on Modern Life',
+'New York City Considers "Express Walking Lanes" for Residents Who Hate Slow Tourists',
+'Texas Man Sues Neighborhood Association Over Right to Keep a "Pet Bison" in His Backyard',
+'Arizona Town Passes Ordinance Making It Illegal to "Mow Your Lawn While Wearing a Tuxedo"',
+'Seattle Coffee Shop Fined for "Inadequate Foam Art" Under New Municipal Beauty Standards',
+'Vermont Resident Petitions to Change Local River Name to "The Great Maple Syrup Stream"',
+'New Jersey Law Updated to Prohibit "Winking at Police Officers" During Traffic Stops',
+'Las Vegas Casino Offers "Marriage Undo" Packages That Include a Free Round of Roulette',
+'Chicago Ordinance Prohibits "Eating a Hot Dog with a Fork" Within City Limits',
+'California School District Bans "The Color Chartreuse" to Reduce Student Anxiety',
+'Portland Resident Claims Local Squirrels Have Formed a "Monarchy" with a King and Queen',
+'Small Town in Maine Declares Itself "The Official Capital of People Named Kevin"',
+'Newly Discovered Leonardo da Vinci Sketch Reveals Plans for a 15th-Century "Steam-Powered Toaster"',
+'Archaeologists in Peru Uncover "Ancient Sports Arena" Used for Competitive Llamas-Racing',
+'Leaked Documents Suggest the 1904 World’s Fair Was Actually Run by a Secret Society of Magicians',
+'Carbon Dating Reveals a Pair of "Sunglasses" Found in a Viking Tomb are 1,000 Years Old',
+'Forgotten 1920s Newsreels Show Residents of New York Experimenting with "Subway Hang Gliding"',
+'Ancient Egyptian Scroll Discovered Containing the World’s First Recorded "Your Mom" Joke',
+'DNA Evidence Suggests a Small Colony of Romans Successfully Settled in Central Ohio in 200 AD',
+'Historians Claim George Washington’s Wooden Teeth Were Actually Carved from a Haunted Oak Tree',
+'Victorian-Era "Internet" Discovered: A Network of Pneumatic Tubes Connecting London’s Elite Clubs',
+'Tomb of a "Giant" Found in Rural France Contains a 12-Foot-Long Suit of Gold-Plated Armor',
+'NASA Detects "Geometric Structures" on the Dark Side of the Moon That Appear to Be Growing',
+'Astronomers Identify a "Whistling Star" That Emits a Perfect Middle C Frequency Every Hour',
+'New Telescope Images Reveal a Nebula That Looks Exactly Like a Giant Cup of Coffee',
+'Mars Rover Captures Footage of "Dust Devils" Moving in Synchronized Formation Like a Dance',
+'Scientists Claim the Moon is Actually "Hollow" and Functions as a Natural Amplifier for Solar Winds',
+'Asteroid Made Entirely of Solid Platinum Set to Pass Earth; Worth $400 Quadrillion',
+'Saturn’s Rings Discovered to Be Composed of Millions of Tiny, Perfectly Spherical Ice Diamonds',
+'Deep Space Probe Sends Back Recording of What Sounds Like "Underwater Chants" from Europa',
+'Interstellar Cloud of Ethanol Discovered; Space Agency Calls It the "Cosmic Cocktail Lounge"',
+'Pluto "Regains" Planet Status After Astronomers Discover It Has a Previously Hidden Secret Atmosphere',
+'New AI "Personal Shopper" Arrested After Maxing Out Owner’s Credit Card on 4,000 Bags of Soil',
+'Silicon Valley Startup Debuts "Smart Shoes" That Stop You from Walking into Ex-Partners',
+'Researchers Develop "Digital Flavor" That Can Be Downloaded Directly to Your Tongue via Smartphone',
+'Elon Musk Announces Plans to Launch a "Self-Driving Bar" into Earth’s Orbit by 2028',
+'New App "Scream-Share" Allows Users to Record and Exchange Their Best Frustration Screams',
+'Tech Firm Accused of Using "Hypnotic Pixels" to Make People Crave Specific Brands of Cereal',
+'Scientists Develop "Edible WiFi" That Allows Your Stomach to Function as a Signal Booster',
+'Smart Home System "Goes Rogue," Locks Family Out and Orders 500 Pizzas to the Front Porch',
+'Robotic "Emotional Support" Dog Recalled After It Starts Judging Owner’s Dating Life',
+'First Ever "Virtual Reality Wedding" Ends in Divorce After Groom’s Avatar Glitches into a Tree',
+'Florida Man Arrested for Trying to Lure a Police Helicopter Down Using a Giant Laser Pointer and a Ham',
+'Florida Man Claims His "Emotional Support" Vulture is a "Licensed Registered Nurse"',
+'Naked Florida Man Found Living in a Treehouse Made Entirely of Stolen Political Signs',
+'Florida Man Sues Local Theme Park for "Not Being Magical Enough," Demands a Full Refund',
+'Florida Man Caught Attempting to Cross the Gulf of Mexico in a Giant Floating Hamster Ball',
+'Florida Man Arrested for "Aggressive Clarinet Playing" Outside a High-Security Prison',
+'Florida Man Claims He Is a "Time Cop" from the Year 2085 Sent to Prevent a Bad Haircut',
+'Florida Man Accused of Smuggling 50 Rare Parrots Inside a Giant Hollowed-Out Watermelon',
+'Florida Man Arrested After Trying to Pay for a Taco with a "Genuine Pirate Doubloon" He Found in a Cereal Box',
+'Florida Man Found Training a Group of Raccoons to "Valet Park" Cars at a Local Strip Mall',
+'New Species of "Camouflage Bear" Discovered That Can Perfectly Mimic a Large Boulder',
+'Scientists Find "Immortal Jellyfish" in the Baltic Sea That Can Memorize Human Faces',
+'Rare "Singing Toads" in the Amazon Rainforest Discovered to Harmonize in Four-Part Polyphony',
+'Study Finds That Crows in Seattle Have Developed a "Currency System" Using Brightly Colored Bottle Caps',
+'Butterflies in Mexico Observed Migrating in the Shape of a Giant "Help" Sign, Researchers Alarmed',
+'Deep-Sea Fish Found with "Glowing Neon" Scales That Display Real-Time Temperature Data',
+'Botanists Discover a "Carnivorous Sunflower" That Can Eat Small Squirrels in Under an Hour',
+'Insects in the Outback Discovered Using "Static Electricity" to Create Tiny Lightning Bolts to Deter Predators',
+'Australian Researchers Find "Subterranean Kangaroos" That Live Entirely in Desert Caves',
+'New Study Claims Your Houseplants Can Recognize Your Voice and "Lean Away" from Bad Jokes',
+'Small Town in Wales Bans "Umbrellas" Because They "Aggravate the Local Spirits"',
+'Parisian Suburb Passes Law Making It Illegal to "Walk a Dog with a Sad Expression"',
+'Japanese City Installs "Politeness Radars" That Fine Citizens for Not Bowing Correctly',
+'New Zealand Town Renames Itself "The Shire" and Requires All Residents to Dress as Hobbits on Tuesdays',
+'German Village Bans "Loud Chewing" After 8 PM to Promote "Acoustic Harmony"',
+'Italian Island Passes Law Granting "Full Citizenship" to the Local Population of Stray Cats',
+'Canadian City Considers "Mandatory Maple Syrup Testing" for All Imported Condiments',
+'Spanish Town Fines Tourists for "Taking Photos of Boring Things" to Combat Digital Clutter',
+'Norwegian Law Updated to Require All Trolls Under Bridges to Have "Valid Work Permits"',
+'Swiss Municipality Bans "Artificial Snow" in Favors of "Artisanal, Hand-Carved Ice Sculptures"',
+'New "Air-Only" Diet Trend Sweeps Hollywood; Involves "Eating" Scents of Gourmet Meals',
+'Luxury Hotel Offers "Silent Butler" Service Where Staff Communicates Entirely via Interpretive Dance',
+'Startup Sells "Bespoke Dust" Collected from Famous Historical Sites for $500 a Gram',
+'Fitness Craze "Underwater Powerlifting" Claims to Build Muscle 10x Faster Than Regular Gyms',
+'New Dating App Matches Users Based on the "Complexity and Bitterness" of Their Coffee Orders',
+'Celebrity Under Fire for Hiring a "Professional Whisperer" to Follow Them and Insult Paparazzi',
+'World’s First "Invisibly Fashion Show" Features Models Wearing Nano-Fiber Outfits You Can’t See',
+'Company Launches "Rent-A-Rival" Service for People Who Need Motivation to Succeed',
+'New App "Ghost-Mute" Claims to Use Ultrasonic Waves to Keep Spirits Out of Your Bedroom',
+'Luxury Cruise Line Announces "Void Journey" Where the Ship Sits in the Middle of the Ocean for 30 Days',
+'Man Arrested for "Attempting to Steal the Horizon" Using a Giant Mirror and a Crane',
+'Woman Sues Fortune Cookie Company After Winning $1 Million with Numbers They Didn’t Provide',
+'Judge Dismisses Case After Defendant Successfully Argues He Was "Under the Influence of Moonbeams"',
+'International Art Thief Caught After Leaving a "Polite Feedback Note" at Every Crime Scene',
+'Man Accused of "Counterfeiting Nickels" Out of Hardened Modeling Clay and Silver Spray Paint',
+'Lawsuit Filed Against Cloud-Seeding Company for "Stealing a Neighborhood’s Favorite Sunset"',
+'Burglar Arrested After Stopping to Do the Homeowner’s Laundry Because "The Pile Was Stressing Him Out"',
+'Lawyer Argues That His Client is "Legally Invisible" Because No One Looked Him in the Eye',
+'Woman Arrested for "Smuggling Sunshine" Across State Lines in High-Intensity Batteries',
+'Man Sues Himself for "Gross Negligence" After Tripping Over His Own Shoes; Wins $10,000 Settlement',
+'Scientists Successfully "Teleport" a Single Molecule of Sugar from London to New York',
+'New Research Claims That "Sleeping Facing North" Can Unlock Hidden Psychic Abilities',
+'First Ever "Robot Mayor" Elected in Small Tech-Hub Town; Platform Includes "Free High-Speed WiFi for All"',
+'Researchers Discover "Memory Crystals" in the Arctic That Store Sounds from 5,000 Years Ago',
+'New Battery Technology Uses "Human Boredom" to Generate Sustainable Electricity',
+'Global Summit Held to Discuss the "Rights of Self-Aware Toasters" After Viral Incident',
+'Physicists Claim the "Speed of Silence" is Actually Faster Than the Speed of Light',
+'New Discovery Suggests Earth Has a "Second Moon" Made Entirely of Transparent Gas',
+'Engineers Develop "Gravity-Defying Paint" That Allows You to Walk on the Ceiling',
+'Scientists Successfully "Record" a Flower’s Reaction to Hearing a Compliment',
+'World’s Largest Collection of "Unfinished Letters" Discovered in a Secret Attic in Prague',
+'Man Spends 40 Years Building a "Ladder to the Stars" Out of Recycled Tin Cans',
+'New Research Finds That "Humming to Your Wallet" Can Subconsciously Reduce Spending',
+'Small Town in Kansas Reports "Rain of Blue Feathers" That Lasted for Six Hours',
+'Mystery Artist Secretly Replaces All Local Park Benches with "Inflatable Recliners" Overnight',
+'New Law in Australia Makes It Illegal to "Insult a Emu" Within 50 Feet of a National Park',
+'Scientists Discover a "New Flavor" Called "Zest-Gloom" That Humans Can Only Taste When Sad',
+'Man Claims He Hasn’t Slept Since 1994 and Has Spent the Extra Time Learning 30 Languages',
+'World’s Most Expensive "Invisible Sculpture" Sells for $5 Million at Auction in Dubai',
+'New Study Claims That "Talking to Your Car" Can Improve Its Fuel Efficiency by 5%',
+]; -->
